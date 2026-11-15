@@ -124,7 +124,7 @@ extension AppModel {
         fetchProgram { [weak self] s in
             guard let self, let s, s.model == 15 || s.model == 16 else { return }
             let existing = self.currentSteps(s)
-            let p = PastePreview(text: text, model: s.model, existing: existing, after: at, snapshot: s)
+            let p = ProgramPastePreview(text: text, model: s.model, existing: existing, after: at, snapshot: s)
             guard p.canPasteWithoutAsking else {
                 self.pasteRequest = PasteProgramRequest(model: s.model, existing: existing, after: p.after, text: text, snapshot: s)
                 return
@@ -146,7 +146,7 @@ extension AppModel {
     }
 
     /// The sheet's Insert.
-    func insertFromSheet(_ p: PastePreview) {
+    func insertFromSheet(_ p: ProgramPastePreview) {
         pasteRequest = nil
         guard p.canInsert, !p.steps.isEmpty else { return }
         #if os(macOS)

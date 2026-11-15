@@ -691,7 +691,7 @@ public func insertSteps(_ program: [ProgStep], after: Int, _ incoming: [ProgStep
 
 /// Everything the Paste Program Text sheet shows for a text: the lines read, the label plan, the steps after
 /// renumbering, the whole new program and the memory check. Pure, so the sheet stays thin and this is tested anywhere.
-public struct PastePreview: Sendable {
+public struct ProgramPastePreview: Sendable {
     public let model: Int
     public let after: Int
     public let parse: ProgramParse

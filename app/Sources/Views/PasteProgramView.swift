@@ -5,7 +5,7 @@
 // more program listings (typed, pasted, or added from .txt / .15c files), a live line-by-line check (step, keycodes, key
 // names, what is wrong with a line), a choice for key names that fit more than one step, the label clashes with the
 // program in the calculator (clashing digit labels are renumbered; letter labels only when asked), the memory check,
-// and where to insert. The logic is Core's PastePreview; nothing is keyed in until Insert.
+// and where to insert. The logic is Core's ProgramPastePreview; nothing is keyed in until Insert.
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -26,8 +26,8 @@ struct PasteProgramView: View {
         _after = State(initialValue: request.after)
     }
 
-    private var preview: PastePreview {
-        PastePreview(text: text, model: request.model, existing: request.existing, after: after,
+    private var preview: ProgramPastePreview {
+        ProgramPastePreview(text: text, model: request.model, existing: request.existing, after: after,
                      renumberLetters: renumberLetters, choices: choices, snapshot: request.snapshot)
     }
     private var red: Color { scheme == .dark ? Color(red: 1, green: 0.54, blue: 0.5) : Color(red: 0.7, green: 0.15, blue: 0.12) }
@@ -106,7 +106,7 @@ struct PasteProgramView: View {
         }
     }
 
-    private func color(_ r: PastePreview.Row) -> Color {
+    private func color(_ r: ProgramPastePreview.Row) -> Color {
         switch r.kind {
         case .error: return red
         case .ambiguous: return orange
