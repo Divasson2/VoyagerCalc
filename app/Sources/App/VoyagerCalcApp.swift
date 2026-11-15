@@ -61,7 +61,49 @@ struct CalculatorCommands: Commands {
 
     var body: some Commands {
         #if os(macOS)
-        CommandGroup(after: .pasteboard) {
+        // 0.7.8: the Edit menu's Undo / Redo / Cut / Copy / Paste / Select All act on a text field or table when it has the
+        // keyboard (Program Info, Matrix Editor, the Paste Program Text sheet), else on the program steps selected in
+        // Registers & Program (ProgramEditing.swift). They are never disabled: SwiftUI does not refresh the menu when
+        // the keyboard focus moves, so a disabled item could block ⌘C in a text field.
+        CommandGroup(replacing: .undoRedo) {
+            Button(AppModel.textHasKeyboard(for: Selector(("undo:"))) ? "Undo" : app.undoProgramTitle) {
+                if AppModel.textHasKeyboard(for: Selector(("undo:"))) { AppModel.forward(Selector(("undo:"))) } else { app.undoProgramEdit() }
+            }
+            .keyboardShortcut("z", modifiers: .command)
+            Button(AppModel.textHasKeyboard(for: Selector(("redo:"))) ? "Redo" : app.redoProgramTitle) {
+                if AppModel.textHasKeyboard(for: Selector(("redo:"))) { AppModel.forward(Selector(("redo:"))) } else { app.redoProgramEdit() }
+            }
+            .keyboardShortcut("z", modifiers: [.command, .shift])
+        }
+        CommandGroup(replacing: .pasteboard) {
+            Button("Cut") {
+                if AppModel.textHasKeyboard(for: #selector(NSText.cut(_:))) { AppModel.forward(#selector(NSText.cut(_:))) } else { app.cutProgramSteps() }
+            }
+            .keyboardShortcut("x", modifiers: .command)
+            Button("Copy") {
+                if AppModel.textHasKeyboard(for: #selector(NSText.copy(_:))) { AppModel.forward(#selector(NSText.copy(_:))) } else { app.copyProgramSteps() }
+            }
+            .keyboardShortcut("c", modifiers: .command)
+            Button("Paste") {
+                if AppModel.textHasKeyboard(for: #selector(NSText.paste(_:))) { AppModel.forward(#selector(NSText.paste(_:))) } else { app.pasteProgram() }
+            }
+            .keyboardShortcut("v", modifiers: .command)
+            Button("Select All") {
+                if AppModel.textHasKeyboard(for: #selector(NSText.selectAll(_:))) { AppModel.forward(#selector(NSText.selectAll(_:))) }
+                else if let n = app.inspection?.program.count, n > 0, app.canCopyProgram { app.selectStep(1, extend: false); app.selectStep(n, extend: true) }
+            }
+            .keyboardShortcut("a", modifiers: .command)
+            Divider()
+            Button("Copy Steps as HP-15C Simulator Text") { app.copyProgramSteps(simulatorText: true) }
+                .disabled(!app.canCopyProgram || app.snapshot.model != 15 || app.programSelection == nil)
+            Button("Delete Steps") { app.deleteProgramSteps() }
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(!app.canEditProgram || app.programSelection == nil)
+            Button("Paste Program Text…") { app.pasteProgramText() }
+                .keyboardShortcut("v", modifiers: [.command, .option])
+                .disabled(!app.canEditProgram)
+            Button("Insert Program File(s)…") { app.insertProgramFiles() }
+                .disabled(!app.canEditProgram)
             Divider()
             Button("Paste Matrix…") { if app.prepareMatrixEditor(paste: true) { openWindow(id: MatrixEditorView.windowID) } }
                 .keyboardShortcut("v", modifiers: [.command, .shift])

@@ -62,6 +62,7 @@ extension AppModel {
         if let name = memoryFileNameCandidate { memoryFileName = name; exportNames.forgetAll() }
         memoryFileNameCandidate = nil
         lastProgramKeys = []
+        forgetProgramEdits()
         if let s = pendingSidecar {
             programDoc = s.doc; programDocURL = s.url
         } else if programDoc.isEmpty, let name = memoryFileName {
@@ -206,6 +207,7 @@ extension AppModel {
         memoryFileName = nil
         lastProgramKeys = []
         importedManzProgram = nil
+        forgetProgramEdits()
         exportNames.forgetAll()
         if forgetStored, persistState { UserDefaults.standard.removeObject(forKey: docDefaultsKey) }
     }

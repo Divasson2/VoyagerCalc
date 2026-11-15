@@ -161,6 +161,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $app.showAbout) { AboutView().environmentObject(app) }
         .sheet(isPresented: $app.showProgramInfo) { ProgramInfoView().environmentObject(app) }
+        .sheet(item: $app.pasteRequest) { r in PasteProgramView(request: r).environmentObject(app) }     // 0.7.8
         #if os(macOS)
         .alert(app.pendingWrite?.title ?? "", isPresented: Binding(
             get: { app.pendingWrite != nil }, set: { if !$0 { app.pendingWrite = nil } }),

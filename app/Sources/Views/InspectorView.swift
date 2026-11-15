@@ -73,7 +73,18 @@ struct InspectorView: View {
     }
     private func edit(_ step: Int) { draft = app.comment(at: step); app.editingCommentStep = step }
     private func program(_ s: InspectorSnapshot) -> ProgramPanel {
-        ProgramPanel(s: s, comments: comments, onEdit: edit, onKeys: { app.performKeys($0) })
+        var p = ProgramPanel(s: s, comments: comments, onEdit: edit, onKeys: { app.performKeys($0) })
+        // 0.7.8: step selection and Copy / Cut / Delete / Paste (ProgramEditing.swift)
+        p.selection = app.programSelection
+        p.canCopy = app.canCopyProgram
+        p.canEdit = app.canEditProgram
+        p.onSelect = { step, extend in app.selectStep(step, extend: extend) }
+        p.onCopy = { r, manz in app.copyProgramSteps(r, simulatorText: manz) }
+        p.onCut = { app.cutProgramSteps($0) }
+        p.onDelete = { app.deleteProgramSteps($0) }
+        p.onPasteAfter = { app.pasteProgram(after: $0) }
+        p.onPasteText = { app.pasteProgramText(after: $0) }
+        return p
     }
 
     var body: some View {
@@ -366,7 +377,44 @@ struct ProgramPanel: View {
     var comments: [Int: String] = [:]
     var onEdit: (Int) -> Void = { _ in }
     var onKeys: ([Int]) -> Void = { _ in }       // 0.7.4: GTO nnn
+    // 0.7.8: program editing
+    var selection: ClosedRange<Int>?
+    var canCopy = false, canEdit = false
+    var onSelect: (Int, Bool) -> Void = { _, _ in }
+    var onCopy: (ClosedRange<Int>, Bool) -> Void = { _, _ in }
+    var onCut: (ClosedRange<Int>) -> Void = { _ in }
+    var onDelete: (ClosedRange<Int>) -> Void = { _ in }
+    var onPasteAfter: (Int) -> Void = { _ in }
+    var onPasteText: (Int) -> Void = { _ in }
     @Environment(\.inspectorStatic) private var isStatic
+
+    private static func rangeTitle(_ r: ClosedRange<Int>) -> String {
+        r.lowerBound == r.upperBound ? String(format: "Step %03d", r.lowerBound) : String(format: "Steps %03d–%03d", r.lowerBound, r.upperBound)
+    }
+    private var shiftIsDown: Bool {
+        #if os(macOS)
+        return NSEvent.modifierFlags.contains(.shift)
+        #else
+        return false
+        #endif
+    }
+    /// Copy / Cut / Delete for the selection (the clicked step when it is outside it), Paste after it.
+    @ViewBuilder private func editItems(_ line: Int) -> some View {
+        if canCopy {
+            let r: ClosedRange<Int>? = line > 0 ? ((selection?.contains(line) ?? false) ? selection : line...line) : selection
+            if let r {
+                Button("Copy \(Self.rangeTitle(r))") { onCopy(r, false) }
+                if s.model == 15 { Button("Copy \(Self.rangeTitle(r)) as HP-15C Simulator Text") { onCopy(r, true) } }
+                Button("Cut \(Self.rangeTitle(r))") { onCut(r) }.disabled(!canEdit)
+                Button("Delete \(Self.rangeTitle(r))") { onDelete(r) }.disabled(!canEdit)
+                Divider()
+            }
+            let at = r?.upperBound ?? line
+            Button(at == 0 ? "Paste at the Top" : String(format: "Paste After Step %03d", at)) { onPasteAfter(at) }.disabled(!canEdit)
+            Button("Paste Program Text…") { onPasteText(at) }.disabled(!canEdit)
+            Divider()
+        }
+    }
 
     private func gtoItem(_ line: Int) -> some View {
         let a = CalcActions.gto(s, line: line)
@@ -398,15 +446,20 @@ struct ProgramPanel: View {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         Section {
                             ProgramRow(label: zero, keys: "", mnemonic: "", prefix: "", current: s.line == 0, running: s.running)
-                                .contentShape(Rectangle()).contextMenu { gtoItem(0) }.id(0)
+                                .contentShape(Rectangle())
+                                .onTapGesture { onSelect(0, false) }
+                                .contextMenu { gtoItem(0); Divider(); editItems(0) }.id(0)
                             ForEach(s.program) { p in
                                 ProgramRow(label: p.number(model: s.model), keys: p.keys, mnemonic: p.mnemonic, prefix: p.prefix,
-                                           current: p.line == s.line, running: s.running, comment: comments[p.line] ?? "")
+                                           current: p.line == s.line, running: s.running, comment: comments[p.line] ?? "",
+                                           selected: selection?.contains(p.line) ?? false)
                                     .contentShape(Rectangle())
                                     .onTapGesture(count: 2) { onEdit(p.line) }
+                                    .onTapGesture { if canCopy { onSelect(p.line, shiftIsDown) } }      // 0.7.8: Shift-click for a range
                                     .contextMenu {
                                         gtoItem(p.line)
                                         Divider()
+                                        editItems(p.line)
                                         Button(comments[p.line] == nil ? "Add Comment…" : "Edit Comment…") { onEdit(p.line) }
                                     }
                                     .id(p.line)
@@ -428,6 +481,7 @@ struct ProgramRow: View {
     let label: String, keys: String, mnemonic: String, prefix: String
     let current: Bool, running: Bool
     var comment = ""
+    var selected = false                         // 0.7.8: part of the step selection
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -451,8 +505,9 @@ struct ProgramRow: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(current ? InspectorColors.pointerBand(scheme, running: running) : Color.clear)
+        .background(selected ? Color.accentColor.opacity(0.32) : Color.clear)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(current ? .isSelected : [])
+        .accessibilityAddTraits(current || selected ? .isSelected : [])
     }
 
     private var prefixColor: Color {

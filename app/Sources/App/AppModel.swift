@@ -220,6 +220,13 @@ final class AppModel: ObservableObject {
     var importedManzProgram: Manz15CProgram?
     /// File ▸ Import Program (.15c)… is keying a program in.
     @Published var isImportingProgram = false
+    // 0.7.8: program editing (ProgramEditing.swift): the selected steps, an edit being keyed in, Undo / Redo (20 levels)
+    // and the Paste Program Text sheet.
+    @Published var programSelection: ClosedRange<Int>?
+    @Published var isEditingProgram = false
+    @Published var programUndo: [ProgramEditRecord] = []
+    @Published var programRedo: [ProgramEditRecord] = []
+    @Published var pasteRequest: PasteProgramRequest?
     var memoryFileNameCandidate: String?
     /// Last file name chosen per kind of export (0.6.5).
     var exportNames = ExportNameMemory()
