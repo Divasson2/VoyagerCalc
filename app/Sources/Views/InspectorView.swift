@@ -137,6 +137,10 @@ struct InspectorHeader: View {
                 if s.running { Tag("RUNNING", color: InspectorColors.running(scheme)) }
                 else if s.programMode { Tag("PRGM", color: InspectorColors.f(scheme)) }
             }
+            if !s.firmwareName.isEmpty {
+                Text(s.firmwareName).font(.caption2).foregroundStyle(.secondary)
+                    .lineLimit(2).help(s.firmwareDetails)
+            }
             HStack(spacing: 8) {
                 if !s.modeSummary.isEmpty { Text(s.modeSummary).monospaced() }
                 if s.model != 12 {
@@ -198,6 +202,7 @@ struct RegistersPanel: View {
                     SectionHeader(title: "Matrices")
                     ForEach(s.matrices) { MatrixRow(m: $0) }
                 }
+                if let p = s.pool16 { Pool16Section(pool: p) }
                 SectionHeader(title: "Storage registers (\(s.registerCount))")
                 ForEach(s.registers.prefix(8)) { RegisterRow(value: $0, base: s.base) }
                 Spacer(minLength: 0)
@@ -230,6 +235,9 @@ struct RegistersPanel: View {
                 if let p = s.pool {
                     Section { PoolSection(pool: p) } header: { SectionHeader(title: "Memory") }
                     Section { ForEach(s.matrices) { MatrixRow(m: $0) } } header: { SectionHeader(title: "Matrices") }
+                }
+                if let p = s.pool16 {
+                    Section { Pool16Section(pool: p) } header: { SectionHeader(title: "Memory") }
                 }
                 Section {
                     ForEach(shown) { RegisterRow(value: $0, base: s.base, actions: CalcActions.registerMenu(s, name: $0.name), onKeys: onKeys) }
@@ -450,5 +458,23 @@ struct ProgramRow: View {
     private var prefixColor: Color {
         if current { return prefix == "f" ? InspectorColors.fOnBand(scheme) : InspectorColors.gOnBand(scheme) }
         return prefix == "f" ? InspectorColors.f(scheme) : InspectorColors.g(scheme)
+    }
+}
+
+/// Green is capacity available to storage, orange is allocated program space (not nonzero usage).
+struct Pool16Section: View {
+    let pool: Pool16
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(pool.layout.title).font(.caption).bold()
+            GeometryReader { g in
+                HStack(spacing: 1) {
+                    Color.green.frame(width: max(0, g.size.width * Double(pool.availableSlots) / Double(pool.slots)))
+                    Color.orange
+                }
+            }.frame(height: 9).accessibilityLabel(pool.summary)
+            Text(pool.summary).font(.caption2)
+            Text(pool.range).font(.caption2).foregroundStyle(.secondary)
+        }.padding(10)
     }
 }

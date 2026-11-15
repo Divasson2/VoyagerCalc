@@ -40,6 +40,8 @@ public struct ProgramLine: Equatable, Sendable, Identifiable {
 }
 
 public struct InspectorSnapshot: Equatable, Sendable {
+    public var firmwareName = ""
+    public var firmwareDetails = ""
     public var model = 0              // 12, 15, 16
     public var variant = 0
     public var base = 10              // 16C: 16, 10, 8, 2, or 0 = FLOAT
@@ -59,6 +61,7 @@ public struct InspectorSnapshot: Equatable, Sendable {
     public var program: [ProgramLine] = []
     /// HP-15C (0.6.0): the memory pool, the imaginary stack (X, Y, Z, T, LAST X; complex mode)
     /// and matrices A..E.
+    public var pool16: Pool16?
     public var pool: Pool15?
     public var imaginary: [RegisterValue] = []
     public var matrices: [MatrixValue] = []
@@ -100,11 +103,14 @@ extension VoyagerCalculator {
         var info = vc_inspect_info()
         guard vc_inspect(h, &info) == Int32(VC_OK), info.model != 0 else { return nil }
         var s = InspectorSnapshot()
+        s.firmwareName = firmwareIdentification
+        s.firmwareDetails = firmwareProfileDetails
         s.model = Int(info.model); s.variant = Int(info.variant); s.base = Int(info.base)
         s.wordSize = Int(info.word_size); s.complement = Int(info.complement); s.flags = info.flags
         s.programMode = info.prgm_mode != 0; s.running = info.running != 0
         s.line = Int(info.line); s.lines = Int(info.lines); s.registerCount = Int(info.registers)
         s.hasI = info.has_i != 0; s.hasProgram = info.has_program != 0; s.extendedMemory = info.ext_memory != 0
+        if s.model == 16 && memory16Layout.isSupported { s.pool16 = Pool16(layout: memory16Layout, wordSize: s.wordSize, lines: s.lines, registers: s.registerCount) }
         var v = vc_value()
         let stackRegs: [Int32] = s.model == 12
             ? [Int32(VC_REG_X), Int32(VC_REG_Y), Int32(VC_REG_Z), Int32(VC_REG_T), Int32(VC_REG_LASTX),
@@ -128,4 +134,20 @@ extension VoyagerCalculator {
         }
         return s
     }
+}
+
+/// HP-16C shared pool: data grow up, program grows down; FD/FE/FF stay fixed.
+public struct Pool16: Equatable, Sendable {
+    public var layout: VoyagerCalculator.Memory16Layout
+    public var wordSize: Int
+    public var lines: Int
+    public var registers: Int
+    public var slots: Int { layout.slots }
+    public var programSlots: Int { (lines + 6) / 7 }
+    public var availableSlots: Int { max(0, slots - programSlots) }
+    public var dataBytes: Int { slots * 7 }
+    public var floor: Int { layout.floor }
+    public var remap: Int { layout == .layout206 ? 0x0F : 0 }
+    public var summary: String { "\(slots) slots / \(dataBytes) bytes · program \(programSlots) slots · \(registers) registers at WS\(wordSize)" }
+    public var range: String { String(format: "Nut %02X–FC; file +%03X–+%03X; remap −%02X", floor, layout == .standard ? 0x6F0 : 0x168, 0x7D7, remap) }
 }

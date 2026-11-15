@@ -19,7 +19,7 @@
 extern "C" {
 #endif
 
-#define VC_API_VERSION 6
+#define VC_API_VERSION 7
 #define VC_MEMORY_SIZE 2048          /* a VoyagerSave .16c / .15c file */
 #define VC_LCD_BYTES   32            /* LCD controller segment registers DRL0..DRH3 */
 
@@ -130,6 +130,15 @@ int        vc_set_battery(vc_calc *c, double volts);
 #define VC_IPC_REAL      0.577        /* 0.75 / 1.3: VoyagerCalc ran ~30 % fast at 4 MHz (stopwatch on a real 15C CE) */
 int        vc_set_clock_ipc(vc_calc *c, double ipc);
 double     vc_clock_ipc(const vc_calc *c);
+/* 0.7.7: no throttle at 48 MHz. With wall_us > 0, while the firmware's own clock setting is 48 MHz each 10 ms
+ * slice keeps running after its 48 MHz instruction budget until the firmware sleeps (WFI) or wall_us
+ * microseconds of host time have passed in that slice, so programs run at full host speed. The 10 ms tick
+ * still comes once per slice, so auto-off, the stopwatch and blinking keep calculator real time. 4 and 12 MHz
+ * are unchanged. 0 = off (the default: deterministic, bit-exact with the reference). The apps set
+ * VC_UNTHROTTLED_48MHZ_US. */
+#define VC_UNTHROTTLED_48MHZ_US 7000u
+int        vc_set_unthrottled_48mhz(vc_calc *c, uint32_t wall_us);
+uint32_t   vc_unthrottled_48mhz(const vc_calc *c);
 
 /* --- memory (VoyagerSave image) -------------------------------------------- */
 int        vc_load_memory(vc_calc *c, const uint8_t mem[VC_MEMORY_SIZE]);
@@ -204,7 +213,7 @@ typedef struct vc_value {
     char     text[72];      /* as the calculator would show it: integer in the current base
                                (HEX/DEC/OCT/BIN, no suffix), floats with all 10 digits */
     char     dec[32];       /* decimal: 16C integers per the complement mode; floats = text */
-    char     name[12];      /* "X", "LAST X", "I", "R0", "R.F", "R615", "PMT" ... */
+    char     name[12];      /* "X", "LAST X", "I", "R0", "R.F", "R615", "R720", "PMT" ... */
 } vc_value;
 
 /* Stack-like registers for vc_inspect_stack(). */
@@ -228,7 +237,7 @@ typedef struct vc_inspect_info {
     int      has_program;   /* vc_inspect_program() works for this model */
     int      ext_memory;    /* 16C Path-C extended memory */
     int      mem_layout;    /* 16C: VC_MEM16_* layout of the memory image (0 = not a 16C) */
-    int      pool_offset;   /* 16C: dump offset of the first pool register (0x6F0, 0x168, 0x170) */
+    int      pool_offset;   /* 16C: dump offset of the first pool register (0x6F0, 0x168, 0x170; 206 also 0x168) */
     int      reserved[4];
 } vc_inspect_info;
 int vc_inspect(vc_calc *c, vc_inspect_info *out);
@@ -291,27 +300,66 @@ int vc_inspect_program(vc_calc *c, int first, vc_prog_line *out, int max);
 
 
 /* --- 16C memory layouts (what a .16c / .bin16c image contains) ------------------------------
- * The 2 KB image has three 16C layouts. Same size, same extension, but the registers and the
- * program sit at different offsets, so an image from one layout read as another shows wrong or
- * empty registers (no error, the firmware accepts it):
+ * VoyagerCalc 0.7.7 supports exactly two HP-16C memory layouts of the same 2 KB image:
  *   VC_MEM16_STD        stock 16C memory: 29 registers (203 bytes) at 0x6F0. HP-16C CE firmware
- *                       without extended memory and the multi E6E6 (12C / 15.2 / 16C).
- *   VC_MEM16_EXT        Path-C extended memory: 176 registers (1232 bytes) at 0x168. The 16C CE
- *                       builds B5B5 / B7B7 and the multi E8E8 (identical layout: images move both ways).
- *   VC_MEM16_EXT_E3E3   the first multi with extended memory (E3E3): the same pool at 0x170
- *                       (8 bytes later). vc_memory_convert_e3e3() makes it VC_MEM16_EXT.
- *   VC_MEM16_ANY        (images only) nothing stored in the pool areas: fits every layout. */
-enum { VC_MEM16_NONE = 0, VC_MEM16_STD = 1, VC_MEM16_EXT = 2, VC_MEM16_EXT_E3E3 = 3, VC_MEM16_ANY = 4 };
+ *                       without extended memory, the 3-ROM C8C8 and the multis E5E5 / E6E6.
+ *   VC_MEM16_LAYOUT206  extended 206-slot pool at 0x168 (logical Nut 2F..FC): EAEA, C9C9, ECEC.
+ *                       R0–R720 at word size 16 with no program; 180 registers at word size 64.
+ *   VC_MEM16_ANY        (images only) nothing stored in the pool areas: fits both layouts.
+ *   VC_MEM16_UNSUPPORTED firmware whose 16C pool is neither of the two (B3B3's aliased pool and the
+ *                       retired intermediate extended builds). Keys and display work; host memory
+ *                       loading, USB 16C memory and the inspector are off.
+ *   VC_MEM16_UNDETERMINED an unknown extended-memory ROM whose pool could not be confirmed as 206.
+ *                       The caller must ask the user (vc_set_mem16_layout: STD or LAYOUT206).
+ * Values 2 and 3 are retired (no longer produced or accepted).
+ * Raw images have no layout tag: a stock image and a sparse 206 image may be byte-identical. */
+enum { VC_MEM16_NONE = 0, VC_MEM16_STD = 1, VC_MEM16_ANY = 4, VC_MEM16_LAYOUT206 = 5, VC_MEM16_UNSUPPORTED = 6,
+       VC_MEM16_UNDETERMINED = 7 };
+/* Known firmware metadata; all records live in src/firmware_catalog.def.
+ * CE codes are checksums, not cryptographic identities: lookup additionally requires
+ * the exact embedded model set. No firmware or ROM bytes are in the catalogue. */
+enum { VC_FW_12C = 1, VC_FW_150 = 2, VC_FW_152 = 4, VC_FW_16C = 8 };
+typedef struct {
+    int checksum;
+    const char *display_name;
+    unsigned modes;
+    int mem16_layout;
+    int per_mode_slots;
+    int switch_menu;
+    int key120, key150, key152, key160;  /* matrix positions; -1 = unavailable */
+    const char *switch_method;
+    const char *notes;
+    const char *sources;
+} vc_firmware_profile;
+int vc_firmware_profile_count(void);
+const vc_firmware_profile *vc_firmware_profile_at(int index);
+const vc_firmware_profile *vc_firmware_known_profile(const vc_calc *c);
+
 /* Layout of the active 16C memory of the loaded firmware (VC_MEM16_NONE when 12C / 15C is active). */
 int vc_mem16_layout(const vc_calc *c);
+/* User's layout choice: VC_MEM16_STD or VC_MEM16_LAYOUT206 (NONE restores firmware detection). Used for the
+ * inspector and as the target of host memory loads. Ignored for VC_MEM16_UNSUPPORTED firmware. Does not
+ * change the firmware. Any other value is VC_ERR_ARG. */
+int vc_set_mem16_layout(vc_calc *c, int layout);
+/* Explicit stock <-> 206 paused image conversion. Atomic on refusal.
+ * Raw CM files have a constant validity magic, NOT a content/layout checksum.
+ * Masks use 1u<<VC_MEM16_*. Program-head evidence is an inference, not identity. */
+typedef struct {
+    unsigned candidates, program_heads, primary_candidates;
+    int magic_valid, pointers_valid, lines;
+    int upper_empty, gap_empty, stock_pool_empty; /* +6E8..<7D8, +6E8..<6F0, +6F0..<7D8 */
+} vc_mem16_analysis;
+int vc_memory_analyze16(const uint8_t mem[VC_MEMORY_SIZE], vc_mem16_analysis *out);
+int vc_memory_convert_pool(uint8_t mem[VC_MEMORY_SIZE], int source, int target);
 /* Same for the firmware file, whatever model is active (NONE: no 16C in it, e.g. the 12C-only images). */
 int vc_firmware_mem16(const vc_calc *c);
-/* Layout a 2 KB image appears to have (structural guess from where data sits; VC_MEM16_NONE when
- * it cannot be a 16C image or its pool areas contradict each other). */
+/* Layout a 2 KB image appears to have (structural guess from where data sits): VC_MEM16_ANY (empty
+ * pool), VC_MEM16_STD (data only in the stock pool, which may also be a sparse 206 image) or
+ * VC_MEM16_LAYOUT206 (data below the stock pool). */
 int vc_memory_layout(const uint8_t mem[VC_MEMORY_SIZE]);
 enum { VC_MEMCHK_OK = 0,        /* nothing wrong found (or not a 16C: nothing to check) */
        VC_MEMCHK_WARN = 1,      /* the image is another 16C layout: it would read wrongly here */
-       VC_MEMCHK_CONVERT = 2 }; /* old E3E3 image into the extended layout: vc_memory_convert_e3e3 fixes it */
+       VC_MEMCHK_UNSUPPORTED = 3 }; /* the firmware's 16C pool is unsupported or not yet chosen */
 typedef struct vc_memcheck {
     int  verdict;               /* VC_MEMCHK_* */
     int  image_layout;          /* VC_MEM16_* of the image */
@@ -321,9 +369,6 @@ typedef struct vc_memcheck {
 /* Structural pre-check of a memory image against the running firmware, to run before the
  * trial load (a trial load cannot see this: the firmware does not reject it). Read-only. */
 int vc_memory_precheck(const vc_calc *c, const uint8_t mem[VC_MEMORY_SIZE], vc_memcheck *out);
-/* Old E3E3 image -> VC_MEM16_EXT layout (pool 8 bytes earlier), in place. Returns 1 when it
- * converted, 0 when the image is not an E3E3-layout image (left unchanged). */
-int vc_memory_convert_e3e3(uint8_t mem[VC_MEMORY_SIZE]);
 
 /* --- misc -------------------------------------------------------------------- */
 void       vc_get_stats(const vc_calc *c, vc_stats *out);

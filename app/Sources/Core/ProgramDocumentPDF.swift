@@ -215,7 +215,7 @@ public enum ProgramDocumentPDF {
         /// HP-15C memory configuration from the loaded memory, with a small pool bar (0.6.0).
         mutating func memory() {
             let rows = content.memoryRows
-            guard !rows.isEmpty, let p = content.pool else { return }
+            guard !rows.isEmpty else { return }
             heading("Memory configuration")
             let k = PDFStyle(.regular, 9, ProgramDocumentPDF.grey), v = PDFStyle(.regular, 9.5, ProgramDocumentPDF.ink)
             for (a, b) in rows {
@@ -225,6 +225,17 @@ public enum ProgramDocumentPDF {
                 for (i, l) in wrapped.enumerated() { page.text(l, x: left + 100, y: y + 9.5 + Double(i) * 12.5, v) }
                 y += Double(wrapped.count) * 12.5
             }
+            if let p = content.pool16 {
+                _ = need(40); y += 6
+                let w = width * Double(p.availableSlots) / Double(p.slots)
+                page.fill(left, y, w, 10, ProgramDocumentPDF.poolColour(.storage))
+                if w < width { page.fill(left + w, y, width - w, 10, ProgramDocumentPDF.poolColour(.program)) }
+                y += 24
+                page.text("Storage capacity / program (not nonzero-register usage)", x: left, y: y, k)
+                y += 12
+                return
+            }
+            guard let p = content.pool else { return }
             // the pool, bottom of memory on the left
             _ = need(40)
             y += 6

@@ -155,7 +155,13 @@ final class SnapshotTests: XCTestCase {
             XCTAssertNil(app.errorMessage)
             XCTAssertEqual(app.snapshot.variant, v, "face follows at once")
             XCTAssertEqual(app.model.id, v / 10)
-            try await until("inspector decodes \(v)") { app.inspection?.variant == v }
+            if v == 160 {
+                // E3E3 is a retired build (0.7.7): its 16C memory is neither stock nor 206 slots, so the inspector refuses it
+                try await Task.sleep(nanoseconds: 500_000_000)
+                XCTAssertNotEqual(app.inspection?.variant, 160, "retired 16C layout is not decoded")
+            } else {
+                try await until("inspector decodes \(v)") { app.inspection?.variant == v }
+            }
             XCTAssertFalse(app.snapshot.lcd.text.contains("7"), "memory cleared")
             try renderApp(app, name: name)
         }
@@ -253,7 +259,7 @@ final class SnapshotTests: XCTestCase {
         try m.loadFirmware(fw); try m.boot(restoring: nil); try m.putMemory(Fixtures.millerRabin)
         let app = AppModel()
         app.persistState = false; app.showInspector = true; app.skin = .automatic
-        app.attach(m, firmwareName: "B7B7")
+        app.attach(m, firmwareName: "EAEA")
         defer { app.stopEngine() }
         func key(_ name: String) async throws {
             let k = try XCTUnwrap(VoyagerCalculator.keyCode(model: 16, name: name), name)
@@ -321,8 +327,8 @@ final class SnapshotTests: XCTestCase {
             XCTAssertEqual(m.calc.inspect()?.running, true)
             try renderWithInspector(m, model: .hp16c, name: "mac-16c-inspector-running.png")
         }
-        // 16C: HEX, WSIZE 16, 2's complement, negative numbers, R615
-        if let m = try machine16("HEX 1 0 f STO F F 9 C ENTER 7 F F F STO 1 2 6 7 STO SST 1 2 3 4 STO R/S 4 2 CHS STO 0 g 4 3 1 ENTER", millerRabin: false) {
+        // 16C: HEX, WSIZE 16, 2's complement, negative numbers, R720 (EAEA, 206 slots)
+        if let m = try machine16("HEX 1 0 f STO F F 9 C ENTER 7 F F F STO 2 D 0 STO SST 1 2 3 4 STO R/S 4 2 CHS STO 0 g 4 3 1 ENTER", millerRabin: false) {
             try renderWithInspector(m, model: .hp16c, name: "mac-16c-inspector-hex-ws16.png")
         }
         // multi E3E3: 15C (15.2) with a small program

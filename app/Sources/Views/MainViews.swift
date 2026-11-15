@@ -29,9 +29,26 @@ struct ModelMenuItems: View {
         if app.images.count > 1 {
             Divider()
             Text(app.isSwitchingModel ? "Switching…"
-                 : (CalculatorMachine.isEnhanced16C152(app.images)
+                 : (app.keepsModeMemory
                     ? "Each mode keeps its own memory"
-                    : "Switching clears the calculator's memory"))
+                    : "Switching can clear the calculator's memory"))
+        }
+        if app.isRunning && app.runningVariant == 160 {
+            Divider()
+            Menu("16C inspector layout") {
+                ForEach([VoyagerCalculator.Memory16Layout.automatic, .standard, .layout206], id: \.rawValue) { l in
+                    Toggle(l.title, isOn: Binding(get: { app.inspector16Layout == l }, set: { _ in app.chooseInspectorLayout(l) }))
+                }
+                Text("Decoding and memory-import target; does not change firmware")
+            }
+            #if os(macOS)
+            Menu("USB 16C layout (physical self-test)") {
+                ForEach([VoyagerCalculator.Memory16Layout.automatic, .standard, .layout206], id: \.rawValue) { l in
+                    Toggle(l == .automatic ? "Unknown: ask on read; block write" : l.title,
+                           isOn: Binding(get: { app.connected16Layout == l }, set: { _ in app.connected16Layout = l }))
+                }
+            }
+            #endif
         }
         if app.isStock {
             Divider()
@@ -185,6 +202,15 @@ struct CalculatorWithInspector: View {
                 #endif
             CalculatorMenu()
                 .padding(10)
+        }
+        .overlay(alignment: .bottomLeading) {
+            if let status = app.memoryImportStatus {
+                HStack(spacing: 6) {
+                    Text(status).font(.caption2).lineLimit(2).help(status)
+                    if app.canUndoMemoryImport { Button("Undo Load") { app.undoMemoryImport() }.font(.caption) }
+                    Button { app.memoryImportStatus = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain)
+                }.padding(6).background(.regularMaterial).clipShape(RoundedRectangle(cornerRadius: 5)).padding(6)
+            }
         }
         .background(Color(rgb: 0x1C1714).ignoresSafeArea())
     }

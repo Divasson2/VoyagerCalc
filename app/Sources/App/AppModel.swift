@@ -104,6 +104,7 @@ struct PendingWrite: Identifiable {
     let calculatorModels: [Int]   // variants the calculator's memory fits (empty: unknown)
     let backup: URL
     /// The emulator's memory only fits the 15C (15.2) mode (g MEM Error 10 on 15.0).
+    var layoutNote = ""
     var needs152 = false
     var calculatorModel: String? {
         calculatorModels.first.map { "HP-" + (CalculatorMachine.variantName($0).components(separatedBy: " (").first ?? "") }
@@ -121,7 +122,7 @@ struct PendingWrite: Identifiable {
         if needs152 {
             m += " This memory uses the HP-15C (15.2) double memory: set the calculator to 15C (15.2) mode first (turn it off, hold g and ENTER, press ON, 4, then the key under 15.2), or it will show Error 10."
         }
-        return m + " Its current memory was saved to “\(backup.lastPathComponent)” in \(backup.deletingLastPathComponent().path)."
+        return m + layoutNote + " Its current memory was saved to “\(backup.lastPathComponent)” in \(backup.deletingLastPathComponent().path)."
     }
 }
 #endif
@@ -133,6 +134,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var isStarting = false
     @Published private(set) var firmwareName: String?
     @Published private(set) var firmwareInfo = ""
+    @Published private(set) var firmwareDisplayName = ""
+    @Published private(set) var firmwareProfileDetails = ""
+    @Published private(set) var keepsModeMemory = false
     @Published private(set) var firmwareChecksum: String?
     @Published private(set) var family: CalculatorFamily = .none
     /// What the loaded firmware supports (HP's original 12C: keys and display only, 0.6.6).
@@ -145,6 +149,41 @@ final class AppModel: ObservableObject {
     @Published private(set) var isSwitchingModel = false
     /// Waiting for a model-switch or memory-change confirmation.
     @Published var pendingAction: PendingAction?
+    @Published var memoryImportStatus: String?
+    @Published private var memoryImportUndo: (data: Data, variant: Int, firmware: String, doc: ProgramDocument, docURL: URL?, file: String?)?
+    var canUndoMemoryImport: Bool { memoryImportUndo.map { $0.firmware == firmwareID && $0.variant == runningVariant } ?? false }
+    @Published var inspector16Layout: VoyagerCalculator.Memory16Layout = .automatic
+    /// The current USB protocol has no firmware-version query. Confirm from the physical self-test.
+    @Published var connected16Layout: VoyagerCalculator.Memory16Layout = .automatic
+    var active16Layout: VoyagerCalculator.Memory16Layout {
+        engine?.performAndWait { $0.calc.firmwareMemory16Layout } ?? .automatic
+    }
+    /// 0.7.7: an explicit choice in Model ▸ 16C inspector layout is the user's statement of the running
+    /// firmware's pool, so it wins over the ROM-detected layout as the memory-import (and write source) target.
+    /// 0.7.7: only stock and 206 slots; an unsupported pool stays unsupported whatever is chosen.
+    var memory16Target: VoyagerCalculator.Memory16Layout {
+        let active = active16Layout
+        if active == .unsupported { return .unsupported }
+        return inspector16Layout.isSupported ? inspector16Layout : active
+    }
+    func chooseInspectorLayout(_ l: VoyagerCalculator.Memory16Layout) {
+        inspector16Layout = l
+        engine?.send(.perform { m in m.calc.setMemory16Layout(l) })
+    }
+    func undoMemoryImport() {
+        guard let previous = memoryImportUndo, canUndoMemoryImport else { return }
+        engine?.send(.loadMemory(previous.data) { [weak self] err in
+            if let err { self?.errorMessage = (err as? LocalizedError)?.errorDescription ?? "\(err)" }
+            else {
+                self?.programDoc = previous.doc
+                self?.programDocURL = previous.docURL
+                self?.memoryFileName = previous.file
+                self?.memoryImportUndo = nil
+                self?.memoryImportStatus = "Previous emulator memory restored. Original import file unchanged."
+            }
+        })
+    }
+
     @Published var errorMessage: String?
     @Published var notice: String?
     @Published var importTask: FileTask = .firmware
@@ -402,12 +441,18 @@ final class AppModel: ObservableObject {
         stopEngine()
         self.firmwareName = firmwareName
         firmwareInfo = machine.calc.firmwareInfo
+        firmwareDisplayName = machine.calc.firmwareIdentification
+        firmwareProfileDetails = machine.calc.firmwareProfileDetails
+        keepsModeMemory = machine.keepsMemoryOnModelSwitch
         firmwareChecksum = machine.calc.firmwareChecksum
         family = machine.family
         capabilities = machine.capabilities
         images = machine.images
         let previousFirmwareID = firmwareID
         firmwareID = machine.firmwareID
+        inspector16Layout = .automatic
+        memoryImportStatus = nil
+        memoryImportUndo = nil
         firmwareData = machine.firmwareData
         if !previousFirmwareID.isEmpty, previousFirmwareID != firmwareID {
             clearAllNotes(forgetStored: true)          // another firmware (0.6.9): its notes belong to a program that is gone
@@ -560,7 +605,7 @@ final class AppModel: ObservableObject {
     func chooseModel(_ v: Int) {
         if isStock { return stockUnavailable("Switching the model") }
         guard canSwitchModel, images.contains(v) else { return }
-        pendingAction = .switchModel(v, keepsMemory: CalculatorMachine.isEnhanced16C152(images))
+        pendingAction = .switchModel(v, keepsMemory: keepsModeMemory)
     }
 
     /// The confirmation's "Save Backup First…": save a memory file, then go on.
@@ -580,9 +625,22 @@ final class AppModel: ObservableObject {
         case .switchModel(let v, _):
             switchModel(to: v)
         case .loadMemory(let data, _), .loadMemoryAnyway(let data, _, _):
+            do {
+                guard let saved = engine?.performAndWait({ m in Result { try m.memory() } }) else {
+                    throw CalculatorError.argument("The emulator did not provide an undo backup in time.")
+                }
+                let old = try saved.get()
+                memoryImportUndo = (old, runningVariant, firmwareID, programDoc, programDocURL, memoryFileName)
+            } catch {
+                errorMessage = "Could not retain an undo backup; nothing was loaded: \(error)"
+                return
+            }
             engine?.send(.loadMemory(data) { [weak self] err in
                 if let err { self?.errorMessage = (err as? LocalizedError)?.errorDescription ?? "\(err)" }
-                else { self?.memoryLoaded() }
+                else {
+                    self?.memoryLoaded()
+                    if self?.memoryImportStatus == nil { self?.memoryImportStatus = "Memory loaded. Undo Load restores the previous emulator memory." }
+                }
             })
         case .switchThenLoad(let data, _, let v, _):
             switchModel(to: v) { [weak self] in self?.confirm(.loadMemory(data, source: "")) }
@@ -603,7 +661,7 @@ final class AppModel: ObservableObject {
             case .success:
                 // Multi / 3-ROM clear memory on switch, so notes go too. Enhanced (E9E9) keeps
                 // each mode's memory; leave notes alone (they follow the emulator's live image).
-                if !CalculatorMachine.isEnhanced16C152(self.images) {
+                if !self.keepsModeMemory {
                     self.clearAllNotes(forgetStored: true)
                 }
                 if self.persistState { self.saveStateNow(turnBackOn: true) }   // remembered for this firmware
@@ -645,26 +703,45 @@ final class AppModel: ObservableObject {
     /// The firmware-layout check, then the confirmation with "Save Backup First…": a 2 KB image
     /// is tried in a scratch calculator on the same firmware and model first (the firmware
     /// checks it at ON and shows Pr Error when it is another model's memory or not valid).
-    func offerMemory(_ data: Data, source: String, note: String? = nil) {
+    func offerMemory(_ data: Data, source: String, note: String? = nil, explicitLayout: VoyagerCalculator.Memory16Layout? = nil) {
+        let firmwareLayout = active16Layout, target = memory16Target
+        let overridden = target != firmwareLayout
+        if runningVariant == 160 && target == .unsupported {
+            errorMessage = "This firmware's 16C memory is neither stock nor 206 slots, the only layouts VoyagerCalc supports. Host memory loading is off for it; keep a raw backup and update the calculator to EAEA, C9C9 or ECEC. Nothing was loaded."
+            return
+        }
+        if runningVariant == 160 && target == .undetermined {
+            errorMessage = "This extended-memory firmware is not a known build, so its 16C layout was not guessed. Choose Stock (29 slots) or 206 slots in Model ▸ 16C inspector layout, then open the file again. Nothing was loaded."
+            return
+        }
         let fw = firmwareData, v = runningVariant, imgs = images, name = "HP-" + model.name
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            // 16C memory layouts (standard 203 B / extended B7B7 = E8E8 / early E3E3): a trial load cannot see a
-            // mismatch (the firmware accepts the image, the registers just read wrong), so check the structure first.
             var data = data, source = source
-            var layout = CalculatorMachine.layoutCheck(data, firmware: fw, variant: v)
-            if layout?.verdict == .convert, let converted = VoyagerCalculator.convertE3E3Memory(data) {
-                data = converted; source += " (converted from the early E3E3 layout)"; layout = nil
+            var importNote: String?
+            if v == 160, data.count == VoyagerCalculator.memorySize {
+                do {
+                    let prepared = try VoyagerCalculator.prepareMemory16(data, target: target, knownSource: explicitLayout)
+                    data = prepared.data; importNote = prepared.note
+                    if overridden { importNote = prepared.note + " Target: \(target.slots) slots, as chosen in Model ▸ 16C inspector layout." }
+                    if prepared.converted {
+                        let from = prepared.ambiguous ? "compatible raw layouts" : String(prepared.source.slots)
+                        source += " (converted \(from) → \(target.slots); original file unchanged)"
+                    }
+                } catch {
+                    DispatchQueue.main.async { [weak self] in self?.errorMessage = (error as? LocalizedError)?.errorDescription ?? "\(error)" }
+                    return
+                }
             }
             let verdict = CalculatorMachine.checkMemory(data, firmware: fw, variant: v)
             let fitsOther = verdict.fits ? [] : CalculatorMachine.identifyMemory(data, firmware: fw, among: imgs.filter { $0 != v })
-            let img = data, src = source, layoutWarning = layout?.verdict == .warn ? layout?.message : nil
+            let img = data, src = source, status = importNote
             DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated {
                 guard let self else { return }
+                self.memoryImportStatus = status
                 switch verdict {
                 case .fits:
                     _ = note        // the check passed, so a file-name hint is moot (and two alerts would clash)
-                    if let w = layoutWarning { self.pendingAction = .loadMemoryAnyway(img, source: src, reason: w) }
-                    else { self.pendingAction = .loadMemory(img, source: src) }
+                    self.pendingAction = .loadMemory(img, source: src)
                 case .needsMoreMemory:
                     let m = "It uses more registers than the \(name) mode this firmware is running has (g MEM gives Error 10, and DIM (i) cannot fix it). It is a memory from the HP-15C (15.2) double-memory mode."
                     if let o = fitsOther.first {
@@ -819,7 +896,9 @@ final class AppModel: ObservableObject {
         guard isRunning, !linkBusy else { return }
         usb("Reading the calculator's memory…", { try $0.readMemory() }) { [weak self] r in
             switch r {
-            case .success(let d): self?.offerMemory(d, source: "the calculator")
+            case .success(let d):
+                let chosen = self?.connected16Layout
+                self?.offerMemory(d, source: "the calculator", explicitLayout: chosen == .automatic ? nil : chosen)
             case .failure(let e): self?.linkFailed(e)
             }
         }
@@ -843,6 +922,15 @@ final class AppModel: ObservableObject {
     func writeToCalculator() {
         guard hasMemoryFiles else { return stockUnavailable("Writing the emulator's memory to the real calculator") }
         guard isRunning, !linkBusy, let e = engine else { return }
+        let sourceLayout = memory16Target, targetLayout = connected16Layout
+        if runningVariant == 160, !sourceLayout.isSupported {
+            errorMessage = "The emulator's 16C memory is neither stock nor 206 slots (an unsupported or unconfirmed firmware). Choose Stock or 206 slots in Model ▸ 16C inspector layout first. Nothing was written."
+            return
+        }
+        if runningVariant == 160, !targetLayout.isSupported {
+            errorMessage = "Before writing 16C memory, choose the connected calculator’s layout in Model → USB 16C layout, using its self-test code (EAEA/C9C9/ECEC: 206 slots; stock: 29). The USB protocol cannot report that version. Nothing was written."
+            return
+        }
         let fw = firmwareData, imgs = images.isEmpty ? [runningVariant] : images
         let emu = "HP-" + model.name
         linkStatus = "Reading the emulator's memory…"
@@ -853,6 +941,15 @@ final class AppModel: ObservableObject {
                 if case .failure(let err) = r { self.linkFailed(err) }
                 return
             }
+            var payload = s.memory
+            if s.variant == 160, sourceLayout != targetLayout {        // stock <-> 206 (the only two layouts)
+                guard let converted = VoyagerCalculator.convertPoolMemory(payload, from: sourceLayout, to: targetLayout) else {
+                    self.errorMessage = "Cannot safely convert the emulator’s memory to the connected calculator’s layout. High data may not fit, or the calculator is active. Nothing was written."
+                    return
+                }
+                payload = converted
+            }
+            let outgoing = payload
             self.usb("Backing up the calculator's memory…", { link -> (URL, [Int], Bool) in
                 let old = try link.readMemory()
                 let fits = CalculatorMachine.identifyMemory(old, firmware: fw, among: imgs)
@@ -861,7 +958,7 @@ final class AppModel: ObservableObject {
             }) { [weak self] r in
                 switch r {
                 case .success(let (url, fits, big)):
-                    self?.pendingWrite = PendingWrite(memory: s.memory, emulatorModel: emu, calculatorModels: fits, backup: url, needs152: big)
+                    self?.pendingWrite = PendingWrite(memory: outgoing, emulatorModel: emu, calculatorModels: fits, backup: url, layoutNote: s.variant == 160 ? " Layout: \(sourceLayout.slots) → \(targetLayout.slots) slots; conversion if needed. Only the live mode is written." : "", needs152: big)
                 case .failure(let e): self?.linkFailed(e)
                 }
             }

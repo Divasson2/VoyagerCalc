@@ -14,7 +14,7 @@ let package = Package(
     products: [.library(name: "VoyagerKit", targets: ["VoyagerKit"])],
     targets: [
         .target(name: "VoyagerCore", path: "core",
-                exclude: ["tools", "tests", "build", "Makefile", "README.md", "PROGRESS.md"],
+                exclude: ["tools", "tests", "build", "Makefile", "README.md", "PROGRESS.md", "src/firmware_catalog.def"],
                 sources: ["src"], publicHeadersPath: "include",
                 cSettings: [.unsafeFlags(["-O2"])]),
         .target(name: "VoyagerKit", dependencies: ["VoyagerCore"], path: "app/Sources",

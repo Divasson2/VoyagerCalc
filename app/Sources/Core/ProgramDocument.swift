@@ -194,18 +194,21 @@ public struct ProgramDocumentContent: Sendable {
     public var lines: [ProgramLine]
     public var analysis: ProgramAnalysis
     /// HP-15C memory configuration from the loaded memory (0.6.0); nil for the other models.
+    public var pool16: Pool16?
     public var pool: Pool15?
     public var setFlags: [Int] = []
 
-    public init(doc: ProgramDocument, info: ProgramDocumentInfo, lines: [ProgramLine], pool: Pool15? = nil, setFlags: [Int] = []) {
+    public init(doc: ProgramDocument, info: ProgramDocumentInfo, lines: [ProgramLine], pool: Pool15? = nil, pool16: Pool16? = nil, setFlags: [Int] = []) {
         self.doc = doc; self.info = info; self.lines = lines
         self.analysis = ProgramAnalysis(lines: lines, model: info.model)
+        self.pool16 = info.model == 16 ? pool16 : nil
         self.pool = info.model == 15 ? pool : nil
         self.setFlags = setFlags
     }
 
     /// "Memory configuration" (15C): what the loaded memory holds now.
     public var memoryRows: [(String, String)] {
+        if let p = pool16 { return [("16C layout", p.layout.title), ("Shared pool", p.summary), ("Address range", p.range), ("Fixed tail", "FD: I; FE: program boundary / I high; FF: current line")] }
         guard let p = pool else { return [] }
         var r: [(String, String)] = []
         let last = p.dimI < 10 ? "R\(p.dimI)" : p.dimI < 20 ? "R.\(p.dimI - 10)" : "R\(p.dimI)"

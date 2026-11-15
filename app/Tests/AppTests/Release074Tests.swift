@@ -206,3 +206,86 @@ final class Release074Tests: XCTestCase {
     }
 }
 #endif
+
+#if os(macOS)
+@MainActor
+final class Release076Tests: XCTestCase {
+    private func app(_ firmware: String) async throws -> AppModel {
+        let m = CalculatorMachine()
+        try m.loadFirmware(XCTUnwrap(Fixtures.find([firmware])))
+        try m.boot(restoring: nil)
+        let app = AppModel(); app.persistState = false; app.attach(m, firmwareName: firmware)
+        for _ in 0..<200 where app.runningVariant != 160 { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertEqual(app.runningVariant, 160)
+        return app
+    }
+    private func pi(_ old: Bool) throws -> Data {
+        try Data(contentsOf: URL(fileURLWithPath: "/Users/josegonzalezdivasson/Firmware/VoyagerSave/" + (old ? "old16format/" : "") + "pi-1010-ready.16c"))
+    }
+    private func waitForOffer(_ app: AppModel) async throws {
+        for _ in 0..<300 where app.pendingAction == nil && app.errorMessage == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+    }
+    func testConvertedPiLoadsUnchangedOnEAEAWithoutMapDialog() async throws {
+        let a = try await app("HP16c-enhanced-152-pool206-EAEA-TEST.bin")
+        defer { a.stopEngine() }
+        let d = try pi(false)
+        a.offerMemory(d, source: "pi-1010-ready.16c")
+        try await waitForOffer(a)
+        guard case .loadMemory(let data, _) = a.pendingAction else { return XCTFail("Expected normal load, not the old standard-memory warning: \(String(describing: a.pendingAction)) / \(a.errorMessage ?? "")") }
+        XCTAssertEqual(data, d)
+    }
+    func testStockFileOnStockFirmwareAndUSBWriteNeedsPhysicalLayout() async throws {
+        // 0.7.7: no 176-slot layout any more; the 206-slot pi loads on EAEA, and a USB write still needs the self-test layout.
+        let a = try await app("HP16c-enhanced-152-pool206-EAEA-TEST.bin")
+        defer { a.stopEngine() }
+        a.offerMemory(try pi(false), source: "pi 206")
+        try await waitForOffer(a)
+        guard case .loadMemory = a.pendingAction else { return XCTFail("No load offered: \(a.errorMessage ?? "")") }
+        a.pendingAction = nil
+        a.writeToCalculator()
+        XCTAssertTrue(a.errorMessage?.contains("self-test") == true)
+        XCTAssertNil(a.pendingWrite)
+        XCTAssertFalse(a.linkBusy)
+    }
+    func testCatalogueIdentityAndRetentionPolicyReachAppUI() async throws {
+        let a = try await app("HP16c-enhanced-152-pool206-EAEA-TEST.bin")
+        defer { a.stopEngine() }
+        XCTAssertTrue(a.firmwareDisplayName.contains("HP-16C Enhanced EAEA"))
+        XCTAssertTrue(a.firmwareProfileDetails.contains("Per-mode memory slots: yes"))
+        XCTAssertTrue(a.firmwareProfileDetails.contains("hold g + ENTER"))
+        XCTAssertTrue(a.keepsModeMemory)
+        a.chooseModel(152)
+        guard case .switchModel(let variant, let keepsMemory) = a.pendingAction else { return XCTFail("Missing switch offer") }
+        XCTAssertEqual(variant, 152); XCTAssertTrue(keepsMemory)
+    }
+    func testLegacyB3HostLoadIsRefusedAsUnsupported() async throws {
+        let a = try await app("Voyager16-ext-path-c-spike-B3B3.bin")
+        defer { a.stopEngine() }
+        XCTAssertFalse(a.capabilities.contains(.inspect))
+        a.offerMemory(Data(count: VoyagerCalculator.memorySize), source: "legacy check")
+        XCTAssertTrue(a.errorMessage?.contains("neither stock nor 206 slots") == true, a.errorMessage ?? "")
+        XCTAssertNil(a.pendingAction)
+    }
+
+    func testAutomaticLoadKeepsUndoAndRestoresPreviousMemoryAndNotes() async throws {
+        let a = try await app("HP16c-enhanced-152-pool206-EAEA-TEST.bin")
+        defer { a.stopEngine() }
+        a.programDoc.title = "Before import"; a.memoryFileName = "before.16c"
+        XCTAssertFalse(a.canUndoMemoryImport)
+        a.offerMemory(try pi(false), source: "pi 206")
+        try await waitForOffer(a)
+        guard case .loadMemory(let data, _) = a.pendingAction else { return XCTFail("A matching 206 file must go straight to ordinary replacement confirmation") }
+        XCTAssertEqual(data, try pi(false))
+        let action = try XCTUnwrap(a.pendingAction); a.confirm(action)
+        for _ in 0..<200 where !a.canUndoMemoryImport { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertTrue(a.canUndoMemoryImport)
+        a.undoMemoryImport()
+        for _ in 0..<200 where a.canUndoMemoryImport { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertFalse(a.canUndoMemoryImport)
+        XCTAssertEqual(a.programDoc.title, "Before import")
+        XCTAssertEqual(a.memoryFileName, "before.16c")
+        XCTAssertTrue(a.memoryImportStatus?.contains("restored") == true)
+    }
+
+}
+#endif

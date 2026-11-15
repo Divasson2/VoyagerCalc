@@ -32,18 +32,22 @@ enum Fixtures {
         return nil
     }
 
-    static var firmware16Ext: Data? { find(["Voyager16-ext-path-c-trim4-show-B7B7.bin"]) }
+    /// Extended-memory 16C firmware. 0.7.7: only stock and 206 slots are supported, so this is EAEA (206 slots).
+    static var firmware16Ext: Data? { find(["HP16c-enhanced-152-pool206-EAEA-TEST.bin", "HP16c-enhanced-152-pool206-EAEA.bin"]) }
+    /// A retired intermediate extended build (B7B7): keys and display only, its 16C memory is unsupported.
+    static var retired16: Data? { find(["Voyager16-ext-path-c-trim4-show-B7B7.bin"]) }
     static var multi: Data? { find(["HP12c-multi.bin"]) }
     /// HP's original 2015 HP-12C firmware: only ever read from the user's own folder, for local checks. Never part of the repo.
     static var stock12C: Data? { find(["HP12C_SAM4_01-30-2015.bin"]) }
     static var hp15c3ROM: Data? { find(["hp15c-3rom-mute120-fsm5-rel80-opt5cycle-debounce-menu-stopwatch-48fix-keys-batt-trim4-show-C8C8.bin"]) }
-    /// HP-16C Enhanced: 16C extended memory + 15.2 (E9E9).
+    /// HP-16C Enhanced: 16C extended memory + 15.2 (E9E9, a retired build: keys, display and model switch only).
     static var enhancedE9E9: Data? { find(["HP16c-enhanced-152-ext16-E9E9.bin"]) }
 
     static var fixturesDir: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures")
     }
-    static var millerRabin: Data { (try? Data(contentsOf: fixturesDir.appendingPathComponent("miller-rabin-ext-ready.16c"))) ?? Data() }
+    /// Miller-Rabin in the 206-slot layout (0.7.7: converted from the earlier extended-memory file; f MEM P-2 r-0165 on EAEA).
+    static var millerRabin: Data { (try? Data(contentsOf: fixturesDir.appendingPathComponent("miller-rabin-206-ready.16c"))) ?? Data() }
 }
 
 final class ModelDataTests: XCTestCase {
@@ -97,7 +101,7 @@ final class MachineTests: XCTestCase {
         XCTAssertEqual(m.calc.displayText.trimmingCharacters(in: .whitespaces), "0 h")
         try m.putMemory(Fixtures.millerRabin)
         try type(m, ["f", "0"])
-        XCTAssertEqual(m.calc.displayText, "P-2 r-0139")
+        XCTAssertEqual(m.calc.displayText, "P-2 r-0165")
         try m.run(ms: 3000)
         try type(m, "2147483647".map { String($0) } + ["GSB", "A"])
         var waited = 0
@@ -112,7 +116,8 @@ final class MachineTests: XCTestCase {
         XCTAssertEqual(SHA256Hex.of(mem), "\(Self.expectedMemorySHA)")
         print("Miller-Rabin: 1 d after \(waited / 1000) simulated seconds")
     }
-    static let expectedMemorySHA = "b32d11104bd7e9e5ccf6b794b05911e8fc4d2f821e59e95b45291f2cae14f191"
+    // 0.7.7: the 206-slot Miller-Rabin file on EAEA (the earlier value was the retired-layout file on B7B7, checked against the Python model)
+    static let expectedMemorySHA = "d4a79a9897fa242e83c9506cf402541ca180d11c1f2e7df572f41da1f5e6c58d"
 
     func testSaveAndRestoreState() throws {
         guard let fw = Fixtures.firmware16Ext else { throw XCTSkip("no 16C firmware file found") }

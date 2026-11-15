@@ -316,7 +316,7 @@ final class CalculatorLinkTests: XCTestCase {
     /// Known-good 16C files fit the 16C (Path-C and stock) and not the 15C, where the 15C
     /// firmware cold-starts without Pr Error: caught by the memory compare.
     func testKnown16CFiles() throws {
-        let files = ["pi-1010-ready.16c", "fill-regs-jf-ws64-ready.16c", "e-2881-programE-ready.16c", "phi-336-stock-programE-ready.16c", "miller-rabin-ext-ready.16c"]
+        let files = ["pi-1010-ready.16c", "fill-regs-jf-ws64-ready.16c", "miller-rabin-206-ready.16c"]     // 0.7.7: stock and 206 files
         let fw16 = [Fixtures.firmware16Ext, Fixtures.find(["_baseline_hp16c-firmware.bin", "hp16c-firmware.bin"])].compactMap { $0 }
         guard !fw16.isEmpty else { throw XCTSkip("no 16C firmware") }
         let fw15 = Fixtures.find(Self.c8c8)
@@ -324,7 +324,7 @@ final class CalculatorLinkTests: XCTestCase {
             let d = try Self.fixture(f)
             for fw in fw16 {
                 let r = CalculatorMachine.checkMemory(d, firmware: fw, variant: 160)
-                if f == "miller-rabin-ext-ready.16c" && fw != Fixtures.firmware16Ext { continue }   // extended-memory layout
+                if f == "miller-rabin-206-ready.16c" && fw != Fixtures.firmware16Ext { continue }   // 206-slot layout
                 XCTAssertTrue(r.fits, "\(f): \(r)")
             }
             if let fw15 {

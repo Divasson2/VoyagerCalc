@@ -9,6 +9,10 @@ Not affiliated with HP Inc.
 * `Package.swift`: core + Swift wrapper + model data as a Swift package (`swift test`, also on Linux).
 * `art/`: photo faces made from the shop's product photos: originals, sources (`art/SOURCES.md`), pipeline (`art/README.md`).
 * `docs/`: reports (multi firmware). `screens/`: screenshots. `PROGRESS.md`: status.
+* `tools/convert_16c_memory.py`: converts old HP-16C memory files from the retired 176-slot builds
+  (B4B4–B7B7, E3E3, E8E8, E9E9) to the 206-slot layout (`python3 tools/convert_16c_memory.py OLD.16c`
+  writes `OLD-206.16c`; `--from stock` for a stock file; Python 3.8+, standard library only). See
+  `tools/README.md`. `app/tools/package-mac.sh` puts it in a `tools` folder next to the app in the zip and DMG.
 
 > **HP logo badge: done (0.5).** The HP badge at the top right of each photo face is covered by
 > the app's own three-panel logo (12C / 15C / 16C, `art/icon/AppIcon-square-1024.png`; painted

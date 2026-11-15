@@ -5,7 +5,7 @@
 // ("042- 42 b" -> line 42), and the listing row there must hold what the display shows.
 // Checked after SST, BST, GTO .nnn, wrap-around at both ends, a fresh PRGM entry, in run mode
 // (the line that will execute next = what PRGM would show), and after R/S stops a program.
-// All models with a listing: 16C Path-C (B7B7), 16C stock, 12C multi's 16C and 15.2 modes,
+// All models with a listing: 16C EAEA (206 slots), 16C stock, 12C multi E6E6 16C and E3E3 15.2 modes,
 // 15C 3-ROM 15.0 and 15.2.
 
 import Foundation
@@ -17,9 +17,9 @@ import XCTest
 final class ProgramPointerTests: XCTestCase {
     struct Config { let name: String; let firmware: [String]; let variant: Int? }
     static let configs: [Config] = [
-        Config(name: "16C Path-C B7B7", firmware: ["Voyager16-ext-path-c-trim4-show-B7B7.bin"], variant: nil),
+        Config(name: "16C EAEA layout206", firmware: ["HP16c-enhanced-152-pool206-EAEA-TEST.bin"], variant: 160),
         Config(name: "16C stock", firmware: ["_baseline_hp16c-firmware.bin", "hp16c-firmware.bin"], variant: nil),
-        Config(name: "12C multi E3E3, 16C", firmware: ["HP12c-multi-152-ext16-E3E3.bin"], variant: 160),
+        Config(name: "12C multi E6E6, 16C", firmware: ["HP12c-multi-152-std16-E6E6.bin"], variant: 160),     // 0.7.7: E3E3's 16C pool is retired
         Config(name: "12C multi E3E3, 15.2", firmware: ["HP12c-multi-152-ext16-E3E3.bin"], variant: 152),
         Config(name: "15C C8C8, 15.0", firmware: ["hp15c-3rom-mute120-fsm5-rel80-opt5cycle-debounce-menu-stopwatch-48fix-keys-batt-trim4-show-C8C8.bin"], variant: 150),
         Config(name: "15C C8C8, 15.2", firmware: ["hp15c-3rom-mute120-fsm5-rel80-opt5cycle-debounce-menu-stopwatch-48fix-keys-batt-trim4-show-C8C8.bin"], variant: 152),

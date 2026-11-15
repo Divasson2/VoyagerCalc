@@ -57,6 +57,8 @@ struct AboutView: View {
             Text("Version \(version)").foregroundColor(.secondary)
             Text("A calculator app that emulates the ARM chip of the CE calculators and runs the firmware file you supply.")
             if let fw = app.firmwareName {
+                Text(app.firmwareDisplayName).font(.callout.bold())
+                Text(app.firmwareProfileDetails).font(.caption).foregroundColor(.secondary)
                 Text("Firmware: \(fw)\n\(app.firmwareInfo)" + (app.firmwareChecksum.map { "\nChecksum \($0)" } ?? "")).font(.callout).foregroundColor(.secondary)
             }
             if app.isStock {

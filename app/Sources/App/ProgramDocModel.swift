@@ -91,7 +91,7 @@ extension AppModel {
         doc.model = documentModelName
         let info = ProgramDocumentInfo(modelName: documentModelName, firmware: firmwareName ?? "",
                                        memoryFile: memoryFileName ?? "", model: s.model)
-        return ProgramDocumentContent(doc: doc, info: info, lines: s.hasProgram ? s.program : [], pool: s.pool, setFlags: s.setFlags)
+        return ProgramDocumentContent(doc: doc, info: info, lines: s.hasProgram ? s.program : [], pool: s.pool, pool16: s.pool16, setFlags: s.setFlags)
     }
 
     // MARK: menu actions

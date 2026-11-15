@@ -41,7 +41,8 @@ final class ModelSwitchTests: XCTestCase {
     }
 
     func testFirmwareImages() throws {
-        if let d = Fixtures.firmware16Ext { let c = VoyagerCalculator(); try c.loadFirmware(d); XCTAssertEqual(c.firmwareImages, [160]) }
+        if let d = Fixtures.retired16 { let c = VoyagerCalculator(); try c.loadFirmware(d); XCTAssertEqual(c.firmwareImages, [160]) }
+        if let d = Fixtures.firmware16Ext { let c = VoyagerCalculator(); try c.loadFirmware(d); XCTAssertEqual(c.firmwareImages, [152, 160]) }
         if let d = Fixtures.multiE3E3 { let c = VoyagerCalculator(); try c.loadFirmware(d); XCTAssertEqual(c.firmwareImages, [120, 152, 160]) }
         if let d = Fixtures.multi { let c = VoyagerCalculator(); try c.loadFirmware(d); XCTAssertEqual(c.firmwareImages, [120, 152, 160]) }
         if let d = Fixtures.hp15c3ROM { let c = VoyagerCalculator(); try c.loadFirmware(d); XCTAssertEqual(c.firmwareImages, [150, 152, 160]) }
@@ -75,7 +76,7 @@ final class ModelSwitchTests: XCTestCase {
     }
 
     func testSingleImageCannotSwitch() throws {
-        let m = try machine(Fixtures.firmware16Ext, "B7B7")
+        let m = try machine(Fixtures.retired16 ?? Fixtures.find(["_baseline_hp16c-firmware.bin", "hp16c-firmware.bin"]), "a single-ROM 16C")
         XCTAssertEqual(m.images, [160]); XCTAssertFalse(m.canSwitchModel)
         XCTAssertThrowsError(try m.switchModel(to: 150)) { e in
             XCTAssertEqual(e as? CalculatorMachine.SwitchError, .notInFirmware(150))
@@ -133,7 +134,7 @@ final class ModelSwitchTests: XCTestCase {
 
     private func each(_ body: (CalculatorMachine, String) throws -> Void) throws {
         var any = false
-        for (d, n) in [(Fixtures.firmware16Ext, "B7B7"), (Fixtures.hp15c3ROM, "C8C8"), (Fixtures.multiE3E3, "E3E3")] where d != nil {
+        for (d, n) in [(Fixtures.firmware16Ext, "EAEA"), (Fixtures.hp15c3ROM, "C8C8"), (Fixtures.multiE3E3, "E3E3")] where d != nil {
             any = true
             try body(try machine(d, n), n)
         }

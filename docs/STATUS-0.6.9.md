@@ -1,0 +1,28 @@
+# 0.6.9 status log (one line per item; append only)
+- 22:3x Mac source edits for items 1-6 done on the box (extension .bin12c/15c/16c via NSSavePanel, clear-all on reset/firmware/model, window snap + fixed 320 flyout, 12C GTO 00 + BRANCH TARGETS, ON / OFF with real .escape keyboardShortcut handled once, dust sample 12C strip) - not yet compiled until item below.
+- 22:3x 12C dust strip ready: screens/0.6.9-dust-sample/face_12c_nolcd_strip.png (NOT applied to faces).
+- 22:3x Linux port mirrored (menu "ON / OFF<tab>Esc" unbound, bin ext, content-based open, clear-all notes, 12C 00); linux QtTests 9/9 pass on the box (tst_analysis +4, tst_app +3 new).
+- 22:3x VoyagerInterface Linux (gh/VoyagerInterface-Linux) + Mac ContentView.swift edited; Linux unittest 19 OK; Mac VoyagerInterface build NOT yet done.
+- 22:3x Mac: source pack 0.6.9-pre (sha256 33b6ce9a...27138b9) copied to ~/Developer and unpacked over ~/Developer/VoyagerCalc; macOS Debug build (sandbox) reported BUILD SUCCEEDED (log /tmp/vc069-mac.log on Mac). Compile warnings/errors not yet inspected; Mac went offline.
+- PENDING: nosandbox build, iOS sim build, tests (scheme VoyagerCalcTests), deliver builds to build/, move 0.6.7 builds to old builds as _old, BUILD-0.6.9.md, PROGRESS entry, final tarball, Linux test3, VoyagerInterface Mac build.
+- 23:11 Mac: sandbox build compiles clean of errors (2 warnings, fixing).
+- 23:15 Mac tests run 1: 135 executed, 1 failing test (text-program classifier vs non-ASCII header; fixed in Swift+C++, rerun in progress).
+- 23:19 Mac: tests rerun 135 executed 0 failures; sandbox, nosandbox, iOS-sim builds succeed (iOS needed non-mac stub of menuActionIsFromKeyboard).
+- 23:19 Mac builds delivered to build/ (0.6.9 + nosandbox, verified), 0.6.7 builds moved to old builds as _old; docs/BUILD-0.6.9.md and PROGRESS entry written. Next: final tarball.
+- 23:20 Final tarball /workspace/dist/VoyagerCalc-0.6.9-src.tar.gz sha256 94909707a63064e48fea76cfaed4a5eee9933fb4fcd3a9cb2f51311f40469734 (also copied to ~/Developer on the Mac, sha verified). MAC DELIVERY COMPLETE. Next: Linux test3, VoyagerInterface Mac build.
+- 23:22 Step 1 (Linux test3) started: building both archs.
+- 23:23 Linux docs updated for test3 (INSTALL-linux.md, README-linux.txt, STATUS.md); cross builds running.
+- 23:29 Step 1 DONE: Linux test3 tarballs built (tests: x86 8/8 suites pass, arm64 under qemu analysis/app/usb/machine/pdf pass), delivered to ~/Downloads, md5 verified: arm64 f85e826e0f8cf2e641be13043d2d271a, x86_64 cc0ce8feeb3c52b7af23b3a6ea9b2d58.
+- 23:30 Step 2a DONE: VoyagerInterface-Linux 0.1.2 zip (19 unit tests OK) in /workspace/dist and ~/Downloads, md5 be631c439c98bcdd64e65670e5ed6985 verified.
+- 23:32 Step 2b DONE: Mac VoyagerInterface built (Release, ad-hoc; needed 3-line HIDManager &length->length fix for Xcode 27 + 4 viewer files added to the pbxproj target; originals kept as /workspace/voyager-src/*.before-0.6.9) -> ~/test/VoyagerInterface-0.6.9.app next to the existing VoyagerInterface.app (left untouched); source in ~/Developer/VoyagerInterface-0.6.9. Not run (no GUI).
+- 23:34 Dust applied to source (12C only): art/faces + app/Resources/Faces face_12c_nolcd.png, original art/faces/face_12c_nolcd_old4.png, make_faces.py step added, strip screens/0.6.9-dust-sample/applied_12c_strip.png. Not in any build yet. ALL REQUESTED STEPS DONE.
+- 00:15 test4 (USB read bug): code + tests written on the box (UsbLog, Help>Show USB Log, --usb-selftest, blocking hidraw open like VoyagerInterface, one silent-retry, specific messages, 8 new tst_usb tests); full suite + builds next.
+- 00:23 Linux test4 built+delivered to ~/Downloads, md5 verified: arm64 3a57463b26e9a59df6850bb7f89b694b, x86_64 e79d5606425b17bc26a04751dd759359 (includes cleaned 12C face; no Mac build touched). tst_usb 17 pass (x86_64 9/9 suites; arm64 qemu usb/analysis/link/app pass).
+- 00:39 test5 task started: hang before open (USB log shows start + watchdog only)
+- 00:45 test5 code + tests written (StepGuard: timeouts for discovery/open/write/close; log lines per step; selftest guarded+echo); running suites
+- 00:47 ROOT CAUSE FOUND (reproduced): HidrawTransport::findDevice(s) loops 'while(!QFile::atEnd()) readLine' on /sys/class/hidraw/*/device/uevent: sysfs files report size 4096, so atEnd() never turns true after EOF -> infinite busy loop on the first NON-matching hidraw node (selftest uses readAll / forced path, hence works). Fixing + tests.
+- 00:50 regression tests added (tst_usb discoveryDoesNotSpinOnARealSysfsFile; tst_app readFromCalculatorReachesTheOpenStepAtOnce reproduces Jose's log with the old loop and passes with the fix). Building test5 tarballs.
+- 01:03 Linux test5 built+delivered to ~/Downloads, md5 verified: arm64 1c5f40d9e8eaf1be98fa2cb7f81ba0b2, x86_64 2e31d6eeea4da8f60bbcffe162161f18. Root cause: QFile::atEnd() never true on sysfs uevent (size 4096) -> infinite loop in findDevice on first non-matching hidraw node. tst_usb 25, tst_app 22, all 9 suites x86_64 pass; arm64 qemu usb/link/app pass.
+- 01:20 test6 task started: inspector program header pinned
+- 01:22 test6: pinned section headers implemented + tested (tst_app inspectorSectionHeadersStayPinned); Mac inspector source already pins headers (no change). Building test6.
+- 01:33 Linux test6 delivered to ~/Downloads, md5 verified: arm64 8d905a985bdc5130192934ccf1599e90, x86_64 649a7e600f463c8140bb355e64c61332. All 9 x86_64 suites pass; arm64 qemu inspector test passes. Screenshot: /workspace/MacVoyagerApp/screens/inspector-pinned-headers.png

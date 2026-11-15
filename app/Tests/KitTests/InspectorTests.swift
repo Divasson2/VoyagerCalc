@@ -34,7 +34,7 @@ final class InspectorTests: XCTestCase {
         try m.putMemory(Fixtures.millerRabin)
         var s = try inspect(m)
         XCTAssertEqual(s.model, 16); XCTAssertTrue(s.extendedMemory)
-        XCTAssertEqual(s.lines, 117); XCTAssertEqual(s.program.count, 117); XCTAssertEqual(s.registerCount, 139)
+        XCTAssertEqual(s.lines, 117); XCTAssertEqual(s.program.count, 117); XCTAssertEqual(s.registerCount, 165)
         XCTAssertEqual(s.program[0].keys, "43,22, A"); XCTAssertEqual(s.program[0].fullMnemonic, "g LBL A")
         XCTAssertEqual(s.program[3].fullMnemonic, "f WSIZE")
         XCTAssertEqual(s.program[116].fullMnemonic, "g RTN")
@@ -62,16 +62,16 @@ final class InspectorTests: XCTestCase {
         try m.boot(restoring: nil)
         try type(m, "DEC 1 6 f STO f 2 1 0 0 CHS")
         var s = try inspect(m)
-        XCTAssertEqual(s.wordSize, 16); XCTAssertEqual(s.registerCount, 616)
+        XCTAssertEqual(s.wordSize, 16); XCTAssertEqual(s.registerCount, 721)
         XCTAssertEqual(value(s, "X"), "-100")
         try type(m, "HEX")
         s = try inspect(m)
         let x = try XCTUnwrap(s.stack.first)
         XCTAssertEqual(x.text, "FF9C"); XCTAssertEqual(x.decimal, "-100"); XCTAssertTrue(x.isInteger)
-        try type(m, "2 6 7 STO SST 7 7 7 7 STO R/S")      // I = 615, STO (i): R615 = 7777h
+        try type(m, "2 D 0 STO SST 7 7 7 7 STO R/S")      // I = 720, STO (i): R720 = 7777h (EAEA, 206 slots; 0.7.7)
         s = try inspect(m)
-        XCTAssertEqual(value(s, "I"), "267"); XCTAssertEqual(value(s, "R615"), "7777")
-        XCTAssertEqual(s.registers.last?.name, "R615")
+        XCTAssertEqual(value(s, "I"), "2D0"); XCTAssertEqual(value(s, "R720"), "7777")
+        XCTAssertEqual(s.registers.last?.name, "R720")
     }
 
     func testEnginePublishesInspectorSnapshots() throws {

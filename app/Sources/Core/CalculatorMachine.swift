@@ -228,7 +228,7 @@ public final class CalculatorMachine {
 
     /// The part of the image compared: the Nut RAM (registers, program, flags). The first
     /// 0x100 bytes (wrapper header, CPU registers, status registers) and the trailer from
-    /// 0x7F0 change at power cycles. 0x7E0..0x7EF is the top of the program (lines 1-14).
+    /// 0x7F0 are excluded. 0x7D8/0x7E0/0x7E8 hold FD/I, FE and FF; program cells are below FD.
     public static let memoryCompareRange = 0x100..<0x7F0
 
     public static func checkMemory(_ mem: Data, firmware: Data, variant: Int) -> MemoryCheck {
@@ -264,8 +264,8 @@ public final class CalculatorMachine {
         }
     }
 
-    /// Structural layout check of a 2 KB image against this firmware's 16C memory (standard 203 B,
-    /// extended B7B7 / E8E8, early E3E3), on a scratch machine. nil when it cannot be told.
+    /// Structural layout check of a 2 KB image against this firmware's 16C memory (stock 203 B
+    /// or 206 slots; 0.7.7), on a scratch machine. nil when it cannot be told.
     public static func layoutCheck(_ mem: Data, firmware: Data, variant: Int) -> VoyagerCalculator.MemoryLayoutCheck? {
         guard mem.count == VoyagerCalculator.memorySize else { return nil }
         let m = CalculatorMachine()
@@ -320,7 +320,7 @@ public final class CalculatorMachine {
         images.contains(160) && images.contains(152) && !images.contains(120) && !images.contains(150)
     }
 
-    public var keepsMemoryOnModelSwitch: Bool { Self.isEnhanced16C152(images) }
+    public var keepsMemoryOnModelSwitch: Bool { calc.knownFirmware?.perModeSlots ?? false }
 
     /// Key under each label of the model picker (service menu 4).
     /// Multi / 15C 3-ROM show "12 15.2  16" / "15 15.2  16" → keys 1, 3, 5.
@@ -360,10 +360,12 @@ public final class CalculatorMachine {
     /// with ←). Enhanced 16C+15.2 (E9E9) shows "16 15.2" (B/C = 16C, D/E = 15.2) and keeps
     /// each mode's memory in SRAM slots.
     public func switchVariant(to v: Int) throws {
-        guard images.count > 1, images.contains(v), let k = Self.modelMenuKey(for: v, images: images) else { return }
+        guard images.count > 1, images.contains(v), let k = calc.knownFirmware?.key(for: v) ?? Self.modelMenuKey(for: v, images: images) else { return }
         try powerOff()
         try chordWithON([Self.keyG, Self.keyENTER])
-        try tap(16)                    // "4": model menu
+        let menu = calc.knownFirmware?.switchMenu ?? 4
+        guard menu > 0, let menuKey = VoyagerCalculator.keyCode(model: model, name: String(menu)) else { return }
+        try tap(menuKey)                 // service-menu entry from the catalogue
         try tap(k); try run(ms: 2000)
         try clearPrError()
         try powerOn()

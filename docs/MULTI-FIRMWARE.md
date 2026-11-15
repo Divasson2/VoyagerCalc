@@ -1,5 +1,7 @@
 # HP-12C CE multi firmware: what the current build has, and the gap to the target
 
+> 0.7.7: the 176-slot extended layout (`VC_MEM16_EXT`) and the E3E3 layout were removed; only stock and 206-slot 16C memory are supported (see firmware-catalogue.md). The tables below are historical.
+
 Read-only check, 2026-10-10 (Europe/Madrid), with the native core (whole-calculator engine).
 Nothing was flashed or changed.
 
