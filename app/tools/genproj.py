@@ -102,7 +102,7 @@ common = {
     "GCC_C_LANGUAGE_STANDARD": "c11",
     "CLANG_ENABLE_MODULES": "YES",
     "MARKETING_VERSION": "0.7.8",
-    "VC_VERSION_SUFFIX": "-dev",   # 0.7.8-dev: development build (empty for a release)
+    "VC_VERSION_SUFFIX": "",   # e.g. "-dev" for a development build; empty for a release
     "CURRENT_PROJECT_VERSION": "1",
     "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
 }
