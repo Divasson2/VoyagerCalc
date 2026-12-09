@@ -60,7 +60,7 @@ enum Pool206Fixtures {
 final class Pool206FirmwareTests: XCTestCase {
     func testCatalogueHasThePool206Wrappers() throws {
         let rows = Dictionary(uniqueKeysWithValues: VoyagerCalculator.knownFirmwareCatalogue.map { ($0.code, $0) })
-        XCTAssertEqual(rows.count, 15)
+        XCTAssertEqual(rows.count, 18)
         for f in Pool206Fixtures.all {
             let k = try XCTUnwrap(rows[f.code], f.code)
             XCTAssertEqual(k.layout, .layout206, f.code)
@@ -71,7 +71,7 @@ final class Pool206FirmwareTests: XCTestCase {
             XCTAssertFalse(k.displayName.contains("TEST"), f.code)
         }
         XCTAssertNil(rows["C9C9"]?.key(for: 120)); XCTAssertNil(rows["ECEC"]?.key(for: 150))
-        XCTAssertEqual(rows.values.filter { $0.perModeSlots }.map { $0.code }.sorted(), ["C9C9", "E9E9", "EAEA", "ECEC"])
+        XCTAssertEqual(rows.values.filter { $0.perModeSlots }.map { $0.code }.sorted(), ["C9C9", "E9E9", "EAEA", "ECEC", "F2F2", "F3F3", "F4F4"])
     }
 
     /// The profile, the Model-menu keys for every mode, then every hardware-test file of that firmware
