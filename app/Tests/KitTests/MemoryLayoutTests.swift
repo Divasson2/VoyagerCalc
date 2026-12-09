@@ -273,7 +273,10 @@ final class FirmwareCatalogueTests: XCTestCase {
         let input = try XCTUnwrap(Fixtures.find(["HP16c-enhanced-152-pool206-EAEA-TEST.bin"]))
         let c = VoyagerCalculator(); try c.loadFirmware(stamped(input, ce: 0xB7))
         XCTAssertEqual(c.firmwareChecksum, "B7B7")
-        XCTAssertNil(c.knownFirmware, "B7B7 is single-ROM, not this two-mode image")
+        // 0.7.9: not the catalogue's B7B7 row (single-ROM, unsupported pool): the profile comes from this image (two modes, 206)
+        let k = try XCTUnwrap(c.knownFirmware)
+        XCTAssertEqual(k.variants, [152, 160])
+        XCTAssertEqual(k.layout, .layout206, "B7B7 is single-ROM, not this two-mode image")
         XCTAssertEqual(c.firmwareMemory16Layout, .layout206)
     }
     func testKnownTableTakesPrecedenceOverROMHeuristic() throws {
