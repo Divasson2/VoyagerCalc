@@ -34,6 +34,23 @@ public struct PhotoFace: Sendable {
         pitch = CGSize(width: median(dx), height: median(dy))
     }
 
+    /// 0.7.9: the model badge (12C / 15C / 16C plate, top right of the silver top), as fractions of the image, grown a little
+    /// for a click. A click there cycles the model (no dialog). Measured on the *_nolcd.png faces; it lies above every key's
+    /// click area (PhotoFaceBadgeTests), so a click there never presses a key.
+    public var badge: CGRect? {
+        func r(_ x0: CGFloat, _ x1: CGFloat, _ y0: CGFloat, _ y1: CGFloat) -> CGRect {
+            CGRect(x: x0 / pixelSize.width, y: y0 / pixelSize.height,
+                   width: (x1 - x0) / pixelSize.width, height: (y1 - y0) / pixelSize.height)
+                .insetBy(dx: -0.01, dy: -0.03)
+        }
+        switch emptyLCDImageName {
+        case "face_12c_nolcd": return r(1739, 1886, 82, 229)
+        case "face_15c_nolcd": return r(1740, 1887, 113, 259)
+        case "face_16c_nolcd": return r(1741, 1889, 116, 262)
+        default: return nil
+        }
+    }
+
     /// Width / height of the image.
     public var aspect: CGFloat { pixelSize.width / pixelSize.height }
 

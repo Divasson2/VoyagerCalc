@@ -61,6 +61,8 @@ struct PhotoCalculatorFace: View {
     var release: (Int) -> Void = { _ in }
     /// A press on a key's gold / blue legend (nil: the key alone).
     var pressPart: ((Int, KeyPart) -> Void)? = nil
+    /// 0.7.9: a click on the model badge (not a key): cycle the model.
+    var onBadge: (() -> Void)? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -107,6 +109,18 @@ struct PhotoCalculatorFace: View {
                                 .frame(width: r.width, height: r.height)
                                 .offset(x: r.minX, y: r.minY)
                         }
+                    }
+                }
+                .overlay(alignment: .topLeading) {
+                    if let onBadge, let b = face.badge {
+                        let r = rect(b, in: size)
+                        Color.clear.contentShape(Rectangle())
+                            .frame(width: r.width, height: r.height)
+                            .offset(x: r.minX, y: r.minY)
+                            .onTapGesture { onBadge() }
+                            .accessibilityElement()
+                            .accessibilityLabel(Text("Switch to the next model"))
+                            .accessibilityAddTraits(.isButton)
                     }
                 }
                 .frame(width: size.width, height: size.height, alignment: .topLeading)

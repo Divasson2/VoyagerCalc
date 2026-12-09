@@ -281,6 +281,8 @@ final class AppModel: ObservableObject {
     var persistState = true
     private(set) var engine: CalculatorEngine?
     private var latch = KeyLatch()
+    /// 0.7.9: per-model memory kept by the app for firmware whose own switch clears memory (badge click).
+    private var modeMemory: [Int: Data] = [:]
     private(set) var firmwareID = ""
     /// Run after the backup offered by the confirmation was saved.
     private var afterExport: PendingAction?
@@ -483,6 +485,7 @@ final class AppModel: ObservableObject {
         pressedKeys = []
         latchedKeys = []; latch = KeyLatch()
         inspection = nil
+        modeMemory = [:]
     }
 
     /// Turn the calculator off and keep its memory for the next launch (blocking, short).
@@ -613,6 +616,33 @@ final class AppModel: ObservableObject {
         if isStock { return stockUnavailable("Switching the model") }
         guard canSwitchModel, images.contains(v) else { return }
         pendingAction = .switchModel(v, keepsMemory: keepsModeMemory)
+    }
+
+    /// 0.7.9: a click on the 12/15/16 badge: the next calculator image of the firmware (12 > 15 > 16 > 12, as in the Model
+    /// menu), at once with no dialog. Each model keeps its own memory: with a firmware that keeps a memory slot per mode
+    /// that is the firmware's own; otherwise (the switch would clear memory) the app puts the model's last memory back.
+    func cycleModel() {
+        if isStock { return stockUnavailable("Switching the model") }
+        guard canSwitchModel, let next = AppModel.nextImage(after: runningVariant, in: images) else { return }
+        var incoming: Data? = nil
+        if !keepsModeMemory && hasMemoryFiles {
+            if let cur = engine?.performAndWait({ m in Result { try m.memory() } }), let img = try? cur.get() { modeMemory[runningVariant] = img }
+            incoming = modeMemory[next]
+        }
+        switchModel(to: next) { [weak self] in
+            guard let self, let img = incoming else { return }
+            self.engine?.send(.loadMemory(img) { [weak self] err in
+                if let err { self?.errorMessage = (err as? LocalizedError)?.errorDescription ?? "\(err)" }
+                else if let self, self.persistState { self.saveStateNow(turnBackOn: true) }
+            })
+        }
+    }
+
+    /// The image after `v` in firmware order, wrapping round; nil with fewer than two images.
+    nonisolated static func nextImage(after v: Int, in images: [Int]) -> Int? {
+        guard images.count > 1 else { return nil }
+        guard let i = images.firstIndex(of: v) else { return images.first }
+        return images[(i + 1) % images.count]
     }
 
     /// The confirmation's "Save Backup First…": save a memory file, then go on.
