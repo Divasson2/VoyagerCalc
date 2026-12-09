@@ -1,0 +1,261 @@
+2026-10-11 18:03:15.279  ==== Backing up the calculator's memory… (VoyagerCalc 0.5.2)
+2026-10-11 18:03:15.280  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:03:15.285  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:03:15.285  IOHIDManagerCopyDevices -> 1 device(s)
+2026-10-11 18:03:15.285  device: Voyager / HP, usage page 65535 usage 1, max input 64, max output 64, max feature 4, transport USB
+2026-10-11 18:03:15.286  IOHIDDeviceOpen(None) -> 0x00000000 (success)
+2026-10-11 18:03:15.290  SetReport(Output, id 0, 64) -> 0x00000000 (success): FE +63×00
+2026-10-11 18:03:15.395  GetReport(Input, id 0) -> 0xE0005000 (?) len 64
+2026-10-11 18:03:15.395  input callback 0x00000000 (success) len 64: 3F 00 08 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 00 F0 FF FF 00 00 00 00 AE 0E 00 00 00 00 00 00 00 00 00 00 00 00 00 00 D4 AA AA AA AA AA AA 00 0C 04 04 00 48 00 00 20 5A 42 00 00 10 +2×00
+2026-10-11 18:03:15.396  input callback 0x00000000 (success) len 64: 3F 20 10 00 00 20 28 50 00 00 01 01 00 00 00 08 00 07 30 30 00 00 00 00 00 00 00 00 00 00 00 00 0F 00 FF FF FF FF FF FF 0F 00 00 00 00 00 00 00 FF +15×00
+2026-10-11 18:03:15.396  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 08 00 00 00 00 00 00 00 0C 00 00 00 00 00 00 00 AE 0E 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 22 BE EF 8B
+2026-10-11 18:03:15.396  input callback 0x00000000 (success) len 64: 3F AF 2F +61×00
+2026-10-11 18:03:15.396  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 B2 B2 B2 B2 B2 B2 A0 +28×00
+2026-10-11 18:03:15.396  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 A0 +55×00
+2026-10-11 18:03:15.396  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.403  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 07 +1×00
+2026-10-11 18:03:15.419  input callback 0x00000000 (success) len 64: 3F 01 00 00 00 00 95 05 00 03 00 00 50 12 36 02 00 03 00 00 00 60 01 06 00 07 00 60 25 00 60 02 00 04 00 00 00 68 02 01 00 97 39 33 33 33 33 08 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 05
+2026-10-11 18:03:15.435  input callback 0x00000000 (success) len 64: 3F 00 01 00 00 00 00 00 01 00 06 00 00 55 77 95 02 00 01 00 00 00 00 40 02 00 03 00 00 00 40 02 02 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 04 00 04 00 00 00 15 58 03 00 01 00 00 00 00 10
+2026-10-11 18:03:15.451  input callback 0x00000000 (success) len 64: 3F 02 00 01 00 00 00 00 90 01 +54×00
+2026-10-11 18:03:15.467  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.483  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.499  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.515  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.531  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.547  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.563  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.579  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.595  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.611  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.627  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.643  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.659  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.675  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.691  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.707  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.723  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.739  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.755  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.771  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.787  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:15.803  input callback 0x00000000 (success) len 64: 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 AF 54 39 FE D9 67 BC 00 00 00 00 1D +35×00
+2026-10-11 18:03:15.804  IOHIDDeviceClose -> 0x00000000 (success)
+2026-10-11 18:03:15.804  GetReport failed 54 times, last 0xE0005000 (?)
+2026-10-11 18:03:16.156  ==== done
+2026-10-11 18:03:21.641  ==== Writing to the calculator… (VoyagerCalc 0.5.2)
+2026-10-11 18:03:21.642  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:03:21.642  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:03:21.643  IOHIDManagerCopyDevices -> 1 device(s)
+2026-10-11 18:03:21.643  device: Voyager / HP, usage page 65535 usage 1, max input 64, max output 64, max feature 4, transport USB
+2026-10-11 18:03:21.643  IOHIDDeviceOpen(None) -> 0x00000000 (success)
+2026-10-11 18:03:21.658  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 00 00 08 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 AE FE FF FF 00 00 00 00 AE FE FF 00 00 00 80 +30×00
+2026-10-11 18:03:21.674  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 01 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 04 04 04 00 48 00 00 20 10 00 00 20 AC B2 +31×00
+2026-10-11 18:03:21.805  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 02 AC B2 00 00 10 00 00 20 03 01 01 00 00 00 00 07 10 10 00 00 00 00 00 00 00 00 0F +34×00
+2026-10-11 18:03:21.807  SetReport(Output, id 0, 64) -> 0xE00002C2 (bad argument): 22 43 03 FF FF 0F 00 00 00 00 00 00 00 0F 00 00 00 00 00 00 00 00 00 00 00 02 00 03 00 00 00 40 82 06 +30×00
+2026-10-11 18:03:21.807  IOHIDDeviceClose -> 0xE00002C2 (bad argument)
+2026-10-11 18:03:21.808  ==== failed: USB error: sending a report failed (0xE00002C2); the calculator may have left USB mode
+2026-10-11 18:03:43.604  ==== Backing up the calculator's memory… (VoyagerCalc 0.5.2)
+2026-10-11 18:03:43.605  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:03:43.605  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:03:43.606  IOHIDManagerCopyDevices -> 1 device(s)
+2026-10-11 18:03:43.606  device: Voyager / HP, usage page 65535 usage 1, max input 64, max output 64, max feature 4, transport USB
+2026-10-11 18:03:43.606  IOHIDDeviceOpen(None) -> 0x00000000 (success)
+2026-10-11 18:03:43.609  SetReport(Output, id 0, 64) -> 0x00000000 (success): FE +63×00
+2026-10-11 18:03:43.715  GetReport(Input, id 0) -> 0xE0005000 (?) len 64
+2026-10-11 18:03:43.716  input callback 0x00000000 (success) len 64: 3F 00 08 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 00 F0 FF FF 00 00 00 00 AE 0E 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 0C 04 04 00 48 00 00 20 10 00 00 20 AC B2 +1×00
+2026-10-11 18:03:43.716  input callback 0x00000000 (success) len 64: 3F 00 AC B2 00 00 10 00 00 20 03 01 00 00 00 08 00 07 30 30 00 00 00 00 00 00 00 00 00 00 00 00 0F 00 FF FF FF FF FF FF 0F 00 00 00 00 00 00 00 FF +15×00
+2026-10-11 18:03:43.716  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 08 00 00 00 00 00 00 00 0C 00 00 00 00 00 00 00 AE 0E 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 22 BE EF 8B
+2026-10-11 18:03:43.716  input callback 0x00000000 (success) len 64: 3F AF 2F +61×00
+2026-10-11 18:03:43.716  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 B2 B2 B2 B2 B2 B2 A0 +28×00
+2026-10-11 18:03:43.716  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 A0 +55×00
+2026-10-11 18:03:43.716  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.722  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 07 +1×00
+2026-10-11 18:03:43.738  input callback 0x00000000 (success) len 64: 3F 01 00 00 00 00 95 05 00 03 00 00 50 12 36 02 00 03 00 00 00 60 01 06 00 07 00 60 25 00 60 02 00 04 00 00 00 68 02 01 00 97 39 33 33 33 33 08 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 05
+2026-10-11 18:03:43.754  input callback 0x00000000 (success) len 64: 3F 00 01 00 00 00 00 00 01 00 06 00 00 55 77 95 02 00 01 00 00 00 00 40 02 00 03 00 00 00 40 02 02 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 04 00 04 00 00 00 15 58 03 00 01 00 00 00 00 10
+2026-10-11 18:03:43.771  input callback 0x00000000 (success) len 64: 3F 02 00 01 00 00 00 00 90 01 +54×00
+2026-10-11 18:03:43.787  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.803  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.818  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.835  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.850  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.867  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.882  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.899  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.914  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.931  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.946  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.962  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.978  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:43.994  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:44.011  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:44.026  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:44.043  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:44.058  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:44.075  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:44.090  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:44.106  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:03:44.122  input callback 0x00000000 (success) len 64: 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 AF 54 39 FE D9 67 BC 00 00 00 00 1D +35×00
+2026-10-11 18:03:44.123  IOHIDDeviceClose -> 0x00000000 (success)
+2026-10-11 18:03:44.123  GetReport failed 54 times, last 0xE0005000 (?)
+2026-10-11 18:03:44.478  ==== done
+2026-10-11 18:03:46.324  ==== Writing to the calculator… (VoyagerCalc 0.5.2)
+2026-10-11 18:03:46.325  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:03:46.327  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:03:46.327  IOHIDManagerCopyDevices -> 1 device(s)
+2026-10-11 18:03:46.327  device: Voyager / HP, usage page 65535 usage 1, max input 64, max output 64, max feature 4, transport USB
+2026-10-11 18:03:46.328  IOHIDDeviceOpen(None) -> 0x00000000 (success)
+2026-10-11 18:03:46.329  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 00 00 08 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 AE FE FF FF 00 00 00 00 AE FE FF 00 00 00 80 +30×00
+2026-10-11 18:03:46.346  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 01 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 04 04 04 00 48 00 00 20 10 00 00 20 AC B2 +31×00
+2026-10-11 18:03:46.477  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 02 AC B2 00 00 10 00 00 20 03 01 01 00 00 00 00 07 10 10 00 00 00 00 00 00 00 00 0F +34×00
+2026-10-11 18:03:46.478  SetReport(Output, id 0, 64) -> 0xE00002C2 (bad argument): 22 43 03 FF FF 0F 00 00 00 00 00 00 00 0F 00 00 00 00 00 00 00 00 00 00 00 02 00 03 00 00 00 40 82 06 +30×00
+2026-10-11 18:03:46.478  IOHIDDeviceClose -> 0xE00002C2 (bad argument)
+2026-10-11 18:03:46.479  ==== failed: USB error: sending a report failed (0xE00002C2); the calculator may have left USB mode
+2026-10-11 18:06:49.697  ==== Backing up the calculator's memory… (VoyagerCalc 0.5.2)
+2026-10-11 18:06:49.697  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:06:49.698  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:06:49.698  IOHIDManagerCopyDevices -> 1 device(s)
+2026-10-11 18:06:49.698  device: Voyager / HP, usage page 65535 usage 1, max input 64, max output 64, max feature 4, transport USB
+2026-10-11 18:06:49.698  IOHIDDeviceOpen(None) -> 0x00000000 (success)
+2026-10-11 18:06:49.705  SetReport(Output, id 0, 64) -> 0x00000000 (success): FE +63×00
+2026-10-11 18:06:49.810  GetReport(Input, id 0) -> 0xE0005000 (?) len 64
+2026-10-11 18:06:49.811  input callback 0x00000000 (success) len 64: 3F 00 08 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 00 F0 FF FF 00 00 00 00 AE 0E 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 0C 04 04 00 48 00 00 20 10 00 00 20 AC B2 +1×00
+2026-10-11 18:06:49.811  input callback 0x00000000 (success) len 64: 3F 00 AC B2 00 00 10 00 00 20 03 01 00 00 00 08 00 07 30 30 00 00 00 00 00 00 00 00 00 00 00 00 0F 00 FF FF FF FF FF FF 0F 00 00 00 00 00 00 00 FF +15×00
+2026-10-11 18:06:49.811  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 08 00 00 00 00 00 00 00 0C 00 00 00 00 00 00 00 AE 0E 00 00 00 00 00 00 00 00 00 00 00 00 00 00 80 22 BE EF 8B
+2026-10-11 18:06:49.811  input callback 0x00000000 (success) len 64: 3F AF 2F +61×00
+2026-10-11 18:06:49.811  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 B2 B2 B2 B2 B2 B2 A0 +28×00
+2026-10-11 18:06:49.811  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 A0 +55×00
+2026-10-11 18:06:49.811  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:49.818  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 07 +1×00
+2026-10-11 18:06:49.834  input callback 0x00000000 (success) len 64: 3F 01 00 00 00 00 95 05 00 03 00 00 50 12 36 02 00 03 00 00 00 60 01 06 00 07 00 60 25 00 60 02 00 04 00 00 00 68 02 01 00 97 39 33 33 33 33 08 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 05
+2026-10-11 18:06:49.850  input callback 0x00000000 (success) len 64: 3F 00 01 00 00 00 00 00 01 00 06 00 00 55 77 95 02 00 01 00 00 00 00 40 02 00 03 00 00 00 40 02 02 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 04 00 04 00 00 00 15 58 03 00 01 00 00 00 00 10
+2026-10-11 18:06:49.866  input callback 0x00000000 (success) len 64: 3F 02 00 01 00 00 00 00 90 01 +54×00
+2026-10-11 18:06:49.882  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:49.898  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:49.914  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:49.930  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:49.946  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:49.962  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:49.978  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:49.994  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.010  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.026  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.042  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.058  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.074  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.090  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.106  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.122  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.138  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.154  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.170  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.186  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.202  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:06:50.218  input callback 0x00000000 (success) len 64: 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 AF 54 39 FE D9 67 BC 00 00 00 00 1D +35×00
+2026-10-11 18:06:50.218  IOHIDDeviceClose -> 0x00000000 (success)
+2026-10-11 18:06:50.219  GetReport failed 54 times, last 0xE0005000 (?)
+2026-10-11 18:06:50.575  ==== done
+2026-10-11 18:06:52.506  ==== Writing to the calculator… (VoyagerCalc 0.5.2)
+2026-10-11 18:06:52.507  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:06:52.508  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:06:52.508  IOHIDManagerCopyDevices -> 1 device(s)
+2026-10-11 18:06:52.509  device: Voyager / HP, usage page 65535 usage 1, max input 64, max output 64, max feature 4, transport USB
+2026-10-11 18:06:52.509  IOHIDDeviceOpen(None) -> 0x00000000 (success)
+2026-10-11 18:06:52.521  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 00 00 08 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 AE FE FF FF 00 00 00 00 AE FE FF 00 00 00 80 +30×00
+2026-10-11 18:06:52.537  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 01 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 04 04 04 00 48 00 00 20 10 00 00 20 AC B2 +31×00
+2026-10-11 18:06:52.668  SetReport(Output, id 0, 64) -> 0x00000000 (success): 22 43 02 AC B2 00 00 10 00 00 20 03 01 01 00 00 00 00 07 10 10 00 00 00 00 00 00 00 00 0F +34×00
+2026-10-11 18:06:52.670  SetReport(Output, id 0, 64) -> 0xE00002C2 (bad argument): 22 43 03 FF FF 0F 00 00 00 00 00 00 00 0F 00 00 00 00 00 00 00 00 00 00 00 02 00 03 00 00 00 40 82 06 +30×00
+2026-10-11 18:06:52.671  IOHIDDeviceClose -> 0xE00002C2 (bad argument)
+2026-10-11 18:06:52.671  ==== failed: USB error: sending a report failed (0xE00002C2); the calculator may have left USB mode
+2026-10-11 18:08:26.650  ==== Reading the calculator's memory… (VoyagerCalc 0.5.2)
+2026-10-11 18:08:26.651  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:08:26.652  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:08:26.652  IOHIDManagerCopyDevices -> 0 device(s)
+2026-10-11 18:08:26.652  ==== failed: No calculator found. Connect the calculator by USB, turn it off, hold f and ENTER and press ON.
+2026-10-11 18:08:43.934  ==== Reading the calculator's memory… (VoyagerCalc 0.5.2)
+2026-10-11 18:08:43.935  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:08:43.936  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:08:43.936  IOHIDManagerCopyDevices -> 1 device(s)
+2026-10-11 18:08:43.936  device: Voyager / HP, usage page 65535 usage 1, max input 64, max output 64, max feature 4, transport USB
+2026-10-11 18:08:43.936  IOHIDDeviceOpen(None) -> 0x00000000 (success)
+2026-10-11 18:08:43.944  SetReport(Output, id 0, 64) -> 0x00000000 (success): FE +63×00
+2026-10-11 18:08:44.046  GetReport(Input, id 0) -> 0xE0005000 (?) len 64
+2026-10-11 18:08:44.047  input callback 0x00000000 (success) len 64: 3F 00 08 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 00 F0 FF FF 00 00 00 00 AE FE FF 00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 0C 04 04 00 48 00 00 20 10 00 00 20 AC B2 +1×00
+2026-10-11 18:08:44.047  input callback 0x00000000 (success) len 64: 3F 00 AC B2 00 00 10 00 00 20 03 01 00 00 00 08 00 07 30 30 00 00 00 00 00 00 00 00 00 00 00 00 0F 00 FF FF FF FF FF FF 0F 00 00 00 00 00 00 00 FF 00 00 00 00 00 00 00 02 00 03 00 00 00 40 82
+2026-10-11 18:08:44.047  input callback 0x00000000 (success) len 64: 3F 06 00 03 00 00 00 40 82 06 00 00 90 3E 03 00 00 00 00 00 F0 FF FF 00 00 00 00 0C 00 00 00 00 00 00 00 08 00 00 00 00 00 00 00 AE FE FF 00 00 00 80 00 00 00 00 00 00 00 00 00 80 22 BE EF CB
+2026-10-11 18:08:44.048  input callback 0x00000000 (success) len 64: 3F AF 2F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03 50 03 63 09 33 01 00 01 +3×00
+2026-10-11 18:08:44.048  input callback 0x00000000 (success) len 64: 3F 00 60 02 00 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 07 35 43 80 79 01 F1 00 9F 9F 9F 9F 9F 9F 40 00 C0 02 +25×00
+2026-10-11 18:08:44.048  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 02 A0 +55×00
+2026-10-11 18:08:44.048  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.057  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 07 +1×00
+2026-10-11 18:08:44.073  input callback 0x00000000 (success) len 64: 3F 01 00 00 00 00 95 05 00 03 00 00 50 12 36 02 00 03 00 00 00 60 01 06 00 07 00 60 25 00 60 02 00 04 00 00 00 68 02 01 00 97 39 33 33 33 33 08 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 05
+2026-10-11 18:08:44.089  input callback 0x00000000 (success) len 64: 3F 00 01 00 00 00 00 00 01 00 06 00 00 55 77 95 02 00 01 00 00 00 00 40 02 00 03 00 00 00 40 02 02 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 04 00 04 00 00 00 15 58 03 00 01 00 00 00 00 10
+2026-10-11 18:08:44.105  input callback 0x00000000 (success) len 64: 3F 02 00 01 00 00 00 00 90 01 +54×00
+2026-10-11 18:08:44.121  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.137  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.153  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.169  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.185  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.201  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.217  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.233  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.249  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.265  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.281  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.297  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.313  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:08:44.329  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 EB B2 00 00 00 00 00 00 A3 F7 FC C0 F0 F1 FA 00 FF 05 26 F1 FA F7 FD 00 C4 26 CF 91 FF 26 B2 00 FA CF 95 B2 FF 09 61 00 C6 F6 FD 56 C6 F2 FD 00 94 FF 07 F3 DF 95 54
+2026-10-11 18:08:44.345  input callback 0x00000000 (success) len 64: 3F 00 17 F1 F2 FB 65 F1 DF 00 CF 93 64 F9 55 ED FF 00 FD EB 66 54 C6 F2 FC 00 FC 58 C5 FB F5 FA F5 00 F3 FD EB 65 F1 F5 F3 00 F5 FC F3 FB 68 F1 F5 00 FB F4 FA F4 FD EB 66 00 57 C5 F1 F4 F6 F1
+2026-10-11 18:08:44.361  input callback 0x00000000 (success) len 64: 3F FC 00 F1 F4 F6 F1 FD EB 63 00 EB 66 F4 FC F3 FA 67 00 52 C5 FB EB 63 F4 FD 00 F1 F4 F6 F0 F9 F7 FC 00 F6 F0 F9 F7 FD EB 64 00 F4 FC F1 FB 62 F1 F4 00 F7 F2 F1 F1 F1 F9 FB 00 57 56 B4 B2 FF
+2026-10-11 18:08:44.377  input callback 0x00000000 (success) len 64: 3F 06 F1 00 26 CF B5 54 B3 A2 57 00 67 B4 66 B4 26 65 54 00 F4 F5 FB B2 09 64 B4 00 F0 FD EB FA F3 F2 F0 00 F2 FD EB FB C5 F4 F0 00 C5 F4 FD EB FA C5 C6 00 C4 C4 F3 F6 F5 FC FA 00 F4 F8 F0 F0
+2026-10-11 18:08:44.393  input callback 0x00000000 (success) len 64: 3F FA C1 C1 00 C5 B4 C6 F4 FC C5 FB 00 EB C5 EB B1 A3 C4 FA 00 F5 F3 FC F2 FA F5 FD 00 FC B1 C4 FA F3 FB F1 00 F1 F2 FD EB F1 F2 C5 00 FC C5 C1 C3 F1 F4 FA 00 B2 06 EB B1 A3 C6 F2 00 FF 08 58
+2026-10-11 18:08:44.409  input callback 0x00000000 (success) len 64: 3F BD FA B1 C5 00 00 37 CF E5 35 C5 B2 00 FC 93 FF 12 CF 80 B2 00 51 97 A2 FF 02 CF 9D 00 FD F1 FA CE C1 C1 C1 00 C7 FA B2 FF 01 C6 F2 00 51 B2 CF 83 02 35 CF 00 CF C0 34 CF E8 FC FF 00 47 F1
+2026-10-11 18:08:44.425  input callback 0x00000000 (success) len 64: 3F C5 FB EC FF 10 00 46 FF 50 40 31 C3 CD 00 48 F1 40 FA 74 FF 10 00 01 FF 31 F1 32 BD 03 00 CF 83 CF E7 C3 45 B2 00 C3 44 B2 0E 45 C2 21 00 F1 44 21 33 22 C5 FD 00 22 C3 43 B2 0D 44 C2 00 FC
+2026-10-11 18:08:44.441  input callback 0x00000000 (success) len 64: 3F 42 B2 0C 43 C2 21 00 13 14 FF 10 04 C6 F2 00 C1 C6 C3 F3 FF 41 EF 00 41 B2 0B 42 C2 C0 F2 00 74 FF 10 BB 36 BB FD 00 B1 CF 83 EC 10 FD C3 00 21 B1 CF C0 35 C5 FB 00 FD FB B1 B2 0A 41 C2 +1×00
+2026-10-11 18:08:44.457  input callback 0x00000000 (success) len 64: 20 C1 58 C6 F2 FD F1 FA 00 07 CE BD CE B2 08 C1 00 AF 54 39 FE D9 67 BC 00 00 00 00 1D 00 00 00 00 FF 10 BB 36 BB FD 00 B1 CF 83 EC 10 FD C3 00 21 B1 CF C0 35 C5 FB 00 FD FB B1 B2 0A 41 C2 +1×00
+2026-10-11 18:08:44.458  IOHIDDeviceClose -> 0x00000000 (success)
+2026-10-11 18:08:44.458  GetReport failed 54 times, last 0xE0005000 (?)
+2026-10-11 18:08:44.459  ==== done
+2026-10-11 18:10:59.382  ==== Reading the calculator's memory… (VoyagerCalc 0.5.2)
+2026-10-11 18:10:59.383  ---- open (thread USB queue, sandboxed: false)
+2026-10-11 18:10:59.384  IOHIDManagerOpen -> 0x00000000 (success)
+2026-10-11 18:10:59.384  IOHIDManagerCopyDevices -> 1 device(s)
+2026-10-11 18:10:59.384  device: Voyager / HP, usage page 65535 usage 1, max input 64, max output 64, max feature 4, transport USB
+2026-10-11 18:10:59.385  IOHIDDeviceOpen(None) -> 0x00000000 (success)
+2026-10-11 18:10:59.399  SetReport(Output, id 0, 64) -> 0x00000000 (success): FE +63×00
+2026-10-11 18:10:59.503  GetReport(Input, id 0) -> 0xE0005000 (?) len 64
+2026-10-11 18:10:59.504  input callback 0x00000000 (success) len 64: 3F 00 08 00 00 00 00 00 00 00 F0 FF FF 00 00 00 00 00 F0 FF FF 00 00 00 00 AE FE FF 00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 0C 04 04 00 48 00 00 20 10 00 00 20 AC B2 +1×00
+2026-10-11 18:10:59.504  input callback 0x00000000 (success) len 64: 3F 00 AC B2 00 00 10 00 00 20 03 01 00 00 00 08 00 07 30 30 00 00 00 00 00 00 00 00 00 00 00 00 0F 00 FF FF FF FF FF FF 0F 00 00 00 00 00 00 00 FF 00 00 00 00 00 00 00 02 00 03 00 00 00 40 82
+2026-10-11 18:10:59.504  input callback 0x00000000 (success) len 64: 3F 06 00 03 00 00 00 40 82 06 00 00 90 3E 03 00 00 00 00 00 F0 FF FF 00 00 00 00 0C 00 00 00 00 00 00 00 08 00 00 00 00 00 00 00 AE FE FF 00 00 00 80 00 00 00 00 00 00 00 00 00 80 22 BE EF CB
+2026-10-11 18:10:59.505  input callback 0x00000000 (success) len 64: 3F AF 2F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03 50 03 63 09 33 01 00 01 +3×00
+2026-10-11 18:10:59.505  input callback 0x00000000 (success) len 64: 3F 00 60 02 00 00 00 00 00 00 00 00 00 00 00 00 00 99 00 02 00 07 35 43 80 79 01 F1 00 9F 9F 9F 9F 9F 9F 40 00 C0 02 +25×00
+2026-10-11 18:10:59.505  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 02 A0 +55×00
+2026-10-11 18:10:59.505  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.512  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 07 +1×00
+2026-10-11 18:10:59.528  input callback 0x00000000 (success) len 64: 3F 01 00 00 00 00 95 05 00 03 00 00 50 12 36 02 00 03 00 00 00 60 01 06 00 07 00 60 25 00 60 02 00 04 00 00 00 68 02 01 00 97 39 33 33 33 33 08 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 05
+2026-10-11 18:10:59.544  input callback 0x00000000 (success) len 64: 3F 00 01 00 00 00 00 00 01 00 06 00 00 55 77 95 02 00 01 00 00 00 00 40 02 00 03 00 00 00 40 02 02 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00 04 00 04 00 00 00 15 58 03 00 01 00 00 00 00 10
+2026-10-11 18:10:59.560  input callback 0x00000000 (success) len 64: 3F 02 00 01 00 00 00 00 90 01 +54×00
+2026-10-11 18:10:59.576  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.592  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.608  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.624  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.640  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.656  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.672  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.688  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.704  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.720  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.736  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.752  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.768  input callback 0x00000000 (success) len 64: 3F +63×00
+2026-10-11 18:10:59.784  input callback 0x00000000 (success) len 64: 3F 00 00 00 00 00 00 00 00 EB B2 00 00 00 00 00 00 A3 F7 FC C0 F0 F1 FA 00 FF 05 26 F1 FA F7 FD 00 C4 26 CF 91 FF 26 B2 00 FA CF 95 B2 FF 09 61 00 C6 F6 FD 56 C6 F2 FD 00 94 FF 07 F3 DF 95 54
+2026-10-11 18:10:59.800  input callback 0x00000000 (success) len 64: 3F 00 17 F1 F2 FB 65 F1 DF 00 CF 93 64 F9 55 ED FF 00 FD EB 66 54 C6 F2 FC 00 FC 58 C5 FB F5 FA F5 00 F3 FD EB 65 F1 F5 F3 00 F5 FC F3 FB 68 F1 F5 00 FB F4 FA F4 FD EB 66 00 57 C5 F1 F4 F6 F1
+2026-10-11 18:10:59.816  input callback 0x00000000 (success) len 64: 3F FC 00 F1 F4 F6 F1 FD EB 63 00 EB 66 F4 FC F3 FA 67 00 52 C5 FB EB 63 F4 FD 00 F1 F4 F6 F0 F9 F7 FC 00 F6 F0 F9 F7 FD EB 64 00 F4 FC F1 FB 62 F1 F4 00 F7 F2 F1 F1 F1 F9 FB 00 57 56 B4 B2 FF
+2026-10-11 18:10:59.832  input callback 0x00000000 (success) len 64: 3F 06 F1 00 26 CF B5 54 B3 A2 57 00 67 B4 66 B4 26 65 54 00 F4 F5 FB B2 09 64 B4 00 F0 FD EB FA F3 F2 F0 00 F2 FD EB FB C5 F4 F0 00 C5 F4 FD EB FA C5 C6 00 C4 C4 F3 F6 F5 FC FA 00 F4 F8 F0 F0
+2026-10-11 18:10:59.848  input callback 0x00000000 (success) len 64: 3F FA C1 C1 00 C5 B4 C6 F4 FC C5 FB 00 EB C5 EB B1 A3 C4 FA 00 F5 F3 FC F2 FA F5 FD 00 FC B1 C4 FA F3 FB F1 00 F1 F2 FD EB F1 F2 C5 00 FC C5 C1 C3 F1 F4 FA 00 B2 06 EB B1 A3 C6 F2 00 FF 08 58
+2026-10-11 18:10:59.864  input callback 0x00000000 (success) len 64: 3F BD FA B1 C5 00 00 37 CF E5 35 C5 B2 00 FC 93 FF 12 CF 80 B2 00 51 97 A2 FF 02 CF 9D 00 FD F1 FA CE C1 C1 C1 00 C7 FA B2 FF 01 C6 F2 00 51 B2 CF 83 02 35 CF 00 CF C0 34 CF E8 FC FF 00 47 F1
+2026-10-11 18:10:59.880  input callback 0x00000000 (success) len 64: 3F C5 FB EC FF 10 00 46 FF 50 40 31 C3 CD 00 48 F1 40 FA 74 FF 10 00 01 FF 31 F1 32 BD 03 00 CF 83 CF E7 C3 45 B2 00 C3 44 B2 0E 45 C2 21 00 F1 44 21 33 22 C5 FD 00 22 C3 43 B2 0D 44 C2 00 FC
+2026-10-11 18:10:59.896  input callback 0x00000000 (success) len 64: 3F 42 B2 0C 43 C2 21 00 13 14 FF 10 04 C6 F2 00 C1 C6 C3 F3 FF 41 EF 00 41 B2 0B 42 C2 C0 F2 00 74 FF 10 BB 36 BB FD 00 B1 CF 83 EC 10 FD C3 00 21 B1 CF C0 35 C5 FB 00 FD FB B1 B2 0A 41 C2 +1×00
+2026-10-11 18:10:59.912  input callback 0x00000000 (success) len 64: 20 C1 58 C6 F2 FD F1 FA 00 07 CE BD CE B2 08 C1 00 AF 54 39 FE D9 67 BC 00 00 00 00 19 00 00 00 00 FF 10 BB 36 BB FD 00 B1 CF 83 EC 10 FD C3 00 21 B1 CF C0 35 C5 FB 00 FD FB B1 B2 0A 41 C2 +1×00
+2026-10-11 18:10:59.913  IOHIDDeviceClose -> 0x00000000 (success)
+2026-10-11 18:10:59.914  GetReport failed 54 times, last 0xE0005000 (?)
+2026-10-11 18:10:59.914  ==== done
