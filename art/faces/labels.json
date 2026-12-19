@@ -1,0 +1,500 @@
+{
+ "12c": {
+  "summary": {
+   "gZoneFraction": 0.365,
+   "capH": 0.08333,
+   "blueTopsMedian": 0.286,
+   "goldMax": 0.05911
+  },
+  "keys": {
+   "0": {
+    "blue_from_bottom": 0.02545,
+    "gold_above": 0.03284
+   },
+   "1": {
+    "blue_from_bottom": 0.02545,
+    "gold_above": 0.03448
+   },
+   "2": {
+    "blue_from_bottom": 0.02463,
+    "gold_above": 0.03366
+   },
+   "3": {
+    "blue_from_bottom": 0.02545,
+    "gold_above": 0.03448
+   },
+   "4": {
+    "blue_from_bottom": 0.02463,
+    "gold_above": 0.03448
+   },
+   "5": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": null
+   },
+   "6": {
+    "blue_from_bottom": 0.02299,
+    "gold_above": null
+   },
+   "7": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": null
+   },
+   "8": {
+    "blue_from_bottom": 0.02463,
+    "gold_above": null
+   },
+   "9": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   },
+   "10": {
+    "blue_from_bottom": 0.02217,
+    "gold_above": 0.03284
+   },
+   "11": {
+    "blue_from_bottom": 0.02709,
+    "gold_above": 0.05747
+   },
+   "12": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": 0.05337
+   },
+   "13": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": 0.05829
+   },
+   "14": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": 0.05255
+   },
+   "15": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": null
+   },
+   "16": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": null
+   },
+   "17": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": null
+   },
+   "18": {
+    "blue_from_bottom": 0.01888,
+    "gold_above": null
+   },
+   "19": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   },
+   "20": {
+    "blue_from_bottom": 0.02627,
+    "gold_above": 0.0312
+   },
+   "21": {
+    "blue_from_bottom": 0.02545,
+    "gold_above": 0.05337
+   },
+   "22": {
+    "blue_from_bottom": 0.02381,
+    "gold_above": 0.05337
+   },
+   "23": {
+    "blue_from_bottom": 0.02299,
+    "gold_above": 0.05911
+   },
+   "24": {
+    "blue_from_bottom": 0.02299,
+    "gold_above": 0.05255
+   },
+   "25": {
+    "blue_from_bottom": 0.02217,
+    "gold_above": 0.0509
+   },
+   "26": {
+    "blue_from_bottom": 0.01888,
+    "gold_above": null
+   },
+   "27": {
+    "blue_from_bottom": 0.02627,
+    "gold_above": null
+   },
+   "28": {
+    "blue_from_bottom": 0.01888,
+    "gold_above": null
+   },
+   "29": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   },
+   "30": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   },
+   "31": {
+    "blue_from_bottom": null,
+    "gold_above": 0.00082
+   },
+   "32": {
+    "blue_from_bottom": 0.08374,
+    "gold_above": null
+   },
+   "33": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   },
+   "34": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   },
+   "36": {
+    "blue_from_bottom": 0.01888,
+    "gold_above": null
+   },
+   "37": {
+    "blue_from_bottom": 0.02299,
+    "gold_above": null
+   },
+   "38": {
+    "blue_from_bottom": 0.02217,
+    "gold_above": null
+   },
+   "39": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   }
+  }
+ },
+ "15c": {
+  "summary": {
+   "gZoneFraction": 0.364,
+   "capH": 0.08468,
+   "blueTopsMedian": 0.286,
+   "goldMax": 0.05565
+  },
+  "keys": {
+   "0": {
+    "blue_from_bottom": 0.02742,
+    "gold_above": 0.02984
+   },
+   "1": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02984
+   },
+   "2": {
+    "blue_from_bottom": 0.02581,
+    "gold_above": 0.03065
+   },
+   "3": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02984
+   },
+   "4": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02984
+   },
+   "5": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02984
+   },
+   "6": {
+    "blue_from_bottom": 0.025,
+    "gold_above": 0.02984
+   },
+   "7": {
+    "blue_from_bottom": 0.02581,
+    "gold_above": 0.03065
+   },
+   "8": {
+    "blue_from_bottom": 0.02581,
+    "gold_above": 0.03065
+   },
+   "9": {
+    "blue_from_bottom": 0.02581,
+    "gold_above": 0.03065
+   },
+   "10": {
+    "blue_from_bottom": 0.02258,
+    "gold_above": 0.02903
+   },
+   "11": {
+    "blue_from_bottom": 0.02258,
+    "gold_above": 0.02903
+   },
+   "12": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02903
+   },
+   "13": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.03306
+   },
+   "14": {
+    "blue_from_bottom": 0.02258,
+    "gold_above": 0.02903
+   },
+   "15": {
+    "blue_from_bottom": 0.02339,
+    "gold_above": 0.02903
+   },
+   "16": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02984
+   },
+   "17": {
+    "blue_from_bottom": 0.025,
+    "gold_above": 0.02903
+   },
+   "18": {
+    "blue_from_bottom": 0.00968,
+    "gold_above": 0.02984
+   },
+   "19": {
+    "blue_from_bottom": 0.02258,
+    "gold_above": 0.04516
+   },
+   "20": {
+    "blue_from_bottom": 0.02339,
+    "gold_above": 0.02823
+   },
+   "21": {
+    "blue_from_bottom": 0.02339,
+    "gold_above": 0.04839
+   },
+   "22": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.05565
+   },
+   "23": {
+    "blue_from_bottom": 0.025,
+    "gold_above": 0.05565
+   },
+   "24": {
+    "blue_from_bottom": 0.02339,
+    "gold_above": 0.04919
+   },
+   "25": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02903
+   },
+   "26": {
+    "blue_from_bottom": 0.02258,
+    "gold_above": 0.02903
+   },
+   "27": {
+    "blue_from_bottom": 0.02177,
+    "gold_above": 0.02903
+   },
+   "28": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02823
+   },
+   "29": {
+    "blue_from_bottom": 0.02419,
+    "gold_above": 0.02823
+   },
+   "30": {
+    "blue_from_bottom": 0.05161,
+    "gold_above": null
+   },
+   "31": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   },
+   "32": {
+    "blue_from_bottom": 0.07742,
+    "gold_above": null
+   },
+   "33": {
+    "blue_from_bottom": 0.02258,
+    "gold_above": 0.02984
+   },
+   "34": {
+    "blue_from_bottom": 0.02339,
+    "gold_above": 0.02984
+   },
+   "36": {
+    "blue_from_bottom": 0.01935,
+    "gold_above": 0.02742
+   },
+   "37": {
+    "blue_from_bottom": 0.02339,
+    "gold_above": 0.03387
+   },
+   "38": {
+    "blue_from_bottom": 0.02258,
+    "gold_above": 0.02984
+   },
+   "39": {
+    "blue_from_bottom": 0.02339,
+    "gold_above": 0.03065
+   }
+  }
+ },
+ "16c": {
+  "summary": {
+   "gZoneFraction": 0.352,
+   "capH": 0.07786,
+   "blueTopsMedian": 0.25,
+   "goldMax": 0.06083
+  },
+  "keys": {
+   "0": {
+    "blue_from_bottom": 0.01054,
+    "gold_above": 0.02595
+   },
+   "1": {
+    "blue_from_bottom": 0.02352,
+    "gold_above": null
+   },
+   "2": {
+    "blue_from_bottom": 0.01622,
+    "gold_above": 0.03244
+   },
+   "3": {
+    "blue_from_bottom": 0.01703,
+    "gold_above": 0.04055
+   },
+   "4": {
+    "blue_from_bottom": 0.01541,
+    "gold_above": 0.04136
+   },
+   "5": {
+    "blue_from_bottom": 0.02271,
+    "gold_above": 0.04055
+   },
+   "6": {
+    "blue_from_bottom": 0.00811,
+    "gold_above": 0.04055
+   },
+   "7": {
+    "blue_from_bottom": 0.0219,
+    "gold_above": 0.04055
+   },
+   "8": {
+    "blue_from_bottom": 0.02433,
+    "gold_above": 0.03893
+   },
+   "9": {
+    "blue_from_bottom": 0.02271,
+    "gold_above": 0.03893
+   },
+   "10": {
+    "blue_from_bottom": 0.02352,
+    "gold_above": 0.04136
+   },
+   "11": {
+    "blue_from_bottom": 0.00892,
+    "gold_above": 0.04136
+   },
+   "12": {
+    "blue_from_bottom": 0.01217,
+    "gold_above": 0.03406
+   },
+   "13": {
+    "blue_from_bottom": 0.00892,
+    "gold_above": 0.03487
+   },
+   "14": {
+    "blue_from_bottom": 0.00892,
+    "gold_above": 0.03487
+   },
+   "15": {
+    "blue_from_bottom": 0.01217,
+    "gold_above": null
+   },
+   "16": {
+    "blue_from_bottom": 0.00973,
+    "gold_above": 0.04055
+   },
+   "17": {
+    "blue_from_bottom": 0.01784,
+    "gold_above": 0.03974
+   },
+   "18": {
+    "blue_from_bottom": 0.02109,
+    "gold_above": 0.03974
+   },
+   "19": {
+    "blue_from_bottom": 0.02109,
+    "gold_above": 0.03893
+   },
+   "20": {
+    "blue_from_bottom": 0.02271,
+    "gold_above": null
+   },
+   "21": {
+    "blue_from_bottom": 0.01541,
+    "gold_above": null
+   },
+   "22": {
+    "blue_from_bottom": 0.01784,
+    "gold_above": 0.05596
+   },
+   "23": {
+    "blue_from_bottom": 0.00649,
+    "gold_above": 0.06083
+   },
+   "24": {
+    "blue_from_bottom": 0.0073,
+    "gold_above": 0.05515
+   },
+   "25": {
+    "blue_from_bottom": 0.01946,
+    "gold_above": 0.04136
+   },
+   "26": {
+    "blue_from_bottom": 0.02109,
+    "gold_above": 0.05515
+   },
+   "27": {
+    "blue_from_bottom": 0.02028,
+    "gold_above": null
+   },
+   "28": {
+    "blue_from_bottom": 0.0219,
+    "gold_above": 0.03812
+   },
+   "29": {
+    "blue_from_bottom": 0.02271,
+    "gold_above": 0.03974
+   },
+   "30": {
+    "blue_from_bottom": null,
+    "gold_above": null
+   },
+   "31": {
+    "blue_from_bottom": null,
+    "gold_above": 0.00081
+   },
+   "32": {
+    "blue_from_bottom": 0.00487,
+    "gold_above": null
+   },
+   "33": {
+    "blue_from_bottom": 0.01946,
+    "gold_above": 0.03893
+   },
+   "34": {
+    "blue_from_bottom": 0.01946,
+    "gold_above": 0.03812
+   },
+   "36": {
+    "blue_from_bottom": 0.01946,
+    "gold_above": 0.03812
+   },
+   "37": {
+    "blue_from_bottom": 0.02028,
+    "gold_above": 0.03893
+   },
+   "38": {
+    "blue_from_bottom": 0.0219,
+    "gold_above": 0.03163
+   },
+   "39": {
+    "blue_from_bottom": 0.02028,
+    "gold_above": 0.03082
+   }
+  }
+ }
+}

@@ -28,7 +28,9 @@ struct FirmwareWizardView: View {
     @State private var freshBatteries = false
 
     // Step 2: detection
+    private static let serialQueue = DispatchQueue(label: "com.josegonzalezdivasson.VoyagerCalc.samba")
     @State private var scanTimer: Timer?
+    @State private var isProbing = false
     @State private var detectedPorts: [MacSambaPortInfo] = []
     @State private var selectedPortPath = ""
     @State private var normalModeDetected = false
@@ -325,9 +327,10 @@ struct FirmwareWizardView: View {
             selectedPortPath = scan.sambaPorts[0].path
         }
         let target = selectedPortPath
-        if verifiedPort == target { return }
+        if verifiedPort == target || isProbing { return }
+        isProbing = true
 
-        DispatchQueue.global(qos: .userInitiated).async {
+        Self.serialQueue.async {
             let serial = SambaSerialPortMac()
             do {
                 try serial.open(path: target)
@@ -339,6 +342,7 @@ struct FirmwareWizardView: View {
                 let cidr = dev.cidr
                 let errStr = String(cString: errBuf)
                 DispatchQueue.main.async {
+                    isProbing = false
                     if rc == Int32(VC_FLASH_OK) {
                         verifiedPort = target
                         verifiedChipInfo = String(format: "SAM-BA %@ | CHIPID 0x%08X (ATSAM4LC2C OK)", ver, cidr)
@@ -350,6 +354,7 @@ struct FirmwareWizardView: View {
                 }
             } catch {
                 DispatchQueue.main.async {
+                    isProbing = false
                     verifiedPort = ""
                     detectError = error.localizedDescription
                 }
@@ -419,7 +424,7 @@ struct FirmwareWizardView: View {
         let modelShort = modelShortName
         let expModel = selectedModel
 
-        DispatchQueue.global(qos: .userInitiated).async {
+        Self.serialQueue.async {
             final class Box {
                 let onProg: (Double) -> Void
                 let onLog: (String) -> Void
@@ -510,7 +515,7 @@ struct FirmwareWizardView: View {
         let expModel = selectedModel
         let allowWarn: Int32 = (restoringBackup || overrideChecksum) ? 1 : 0
 
-        DispatchQueue.global(qos: .userInitiated).async {
+        Self.serialQueue.async {
             let awake = MacAwakeGuard(reason: "VoyagerCalc writing calculator firmware")
             _ = awake
 
@@ -575,7 +580,8 @@ struct FirmwareWizardView: View {
                             let b = Unmanaged<WBox>.fromOpaque(u).takeUnretainedValue()
                             let t = Double(max(total, 1))
                             let frac: Double
-                            if phase == Int32(VC_FLASH_PHASE_BACKUP) { frac = Double(done) / t * 0.2 }
+                            if phase == Int32(VC_FLASH_PHASE_BACKUP) || phase == Int32(VC_FLASH_PHASE_READ_PASS1) { frac = Double(done) / t * 0.1 }
+                            else if phase == Int32(VC_FLASH_PHASE_READ_PASS2) { frac = 0.1 + Double(done) / t * 0.1 }
                             else if phase == Int32(VC_FLASH_PHASE_WRITE) { frac = 0.2 + Double(done) / t * 0.6 }
                             else { frac = 0.8 + Double(done) / t * 0.2 }
                             b.onProg(frac)

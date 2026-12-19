@@ -133,12 +133,18 @@ final class SambaSerialPortMac {
 
     func open(path: String) throws {
         close()
-        let f = Darwin.open(path, O_RDWR | O_NOCTTY | O_NONBLOCK)
+        let f = Darwin.open(path, O_RDWR | O_NOCTTY | O_NONBLOCK | O_EXLOCK)
         guard f >= 0 else {
-            let msg = String(cString: strerror(errno))
-            throw NSError(domain: "VoyagerCalc.Flasher", code: Int(errno),
+            let e = errno
+            if e == EAGAIN || e == EBUSY || e == EWOULDBLOCK {
+                throw NSError(domain: "VoyagerCalc.Flasher", code: Int(e),
+                              userInfo: [NSLocalizedDescriptionKey: "The USB port \(path) is in use by another app. Close any other flasher app (such as 15CE Flasher or SAM-BA) and try again."])
+            }
+            let msg = String(cString: strerror(e))
+            throw NSError(domain: "VoyagerCalc.Flasher", code: Int(e),
                           userInfo: [NSLocalizedDescriptionKey: "Cannot open \(path): \(msg)."])
         }
+        _ = ioctl(f, TIOCEXCL)
         var tio = termios()
         guard tcgetattr(f, &tio) == 0 else {
             Darwin.close(f)
@@ -148,6 +154,8 @@ final class SambaSerialPortMac {
         cfmakeraw(&tio)
         tio.c_cflag |= tcflag_t(CLOCAL | CREAD)
         tio.c_cflag &= ~tcflag_t(CRTSCTS)
+        tio.c_cc.16 = 0 // VMIN
+        tio.c_cc.17 = 0 // VTIME
         cfsetispeed(&tio, speed_t(B115200))
         cfsetospeed(&tio, speed_t(B115200))
         guard tcsetattr(f, TCSANOW, &tio) == 0 else {
@@ -155,6 +163,8 @@ final class SambaSerialPortMac {
             throw NSError(domain: "VoyagerCalc.Flasher", code: -1,
                           userInfo: [NSLocalizedDescriptionKey: "Cannot configure serial port \(path)."])
         }
+        var modem: Int32 = TIOCM_DTR | TIOCM_RTS
+        _ = ioctl(f, TIOCMBIS, &modem)
         tcflush(f, TCIOFLUSH)
         self.fd = f
     }
