@@ -133,6 +133,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var isRunning = false
     @Published private(set) var isStarting = false
     @Published private(set) var firmwareName: String?
+    private(set) var currentFirmwareData: Data?
     @Published private(set) var firmwareInfo = ""
     @Published private(set) var firmwareDisplayName = ""
     @Published private(set) var firmwareProfileDetails = ""
@@ -416,7 +417,14 @@ final class AppModel: ObservableObject {
         }
     }
 
+    var currentFirmwareForFlash: (name: String, data: Data)? {
+        if let name = firmwareName, let data = currentFirmwareData, !data.isEmpty { return (name, data) }
+        if let stored = firmwareStore.load(), !stored.data.isEmpty { return (stored.name, stored.data) }
+        return nil
+    }
+
     private func start(_ fw: StoredFirmware, restoring saved: SavedState?) {
+        currentFirmwareData = fw.data
         stopEngine()
         isStarting = true
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in

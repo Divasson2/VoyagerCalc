@@ -39,7 +39,8 @@ struct FirmwareWizardView: View {
     @State private var detectError = ""
 
     // Step 3 (Write): file selection & validation
-    @State private var chosenURL: URL?
+    @State private var chosenLabel: String = ""
+    @State private var usingCurrentFirmware = false
     @State private var chosenData: Data?
     @State private var fileInfoText = ""
     @State private var fileBlockMsg = ""
@@ -80,6 +81,9 @@ struct FirmwareWizardView: View {
             if m == 12 { selectedModel = Int32(VC_FLASH_MODEL_12C) }
             else if m == 16 { selectedModel = Int32(VC_FLASH_MODEL_16C) }
             else { selectedModel = Int32(VC_FLASH_MODEL_15C) }
+            if mode == .write && chosenData == nil {
+                selectCurrentFirmware()
+            }
         }
         .onDisappear { stopPolling() }
     }
@@ -89,15 +93,17 @@ struct FirmwareWizardView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(mode == .read
                  ? "Step 1 — Choose Calculator Model (Read / Backup Firmware)"
-                 : "Step 1 — Choose Calculator Model & Battery Check (Write Firmware)")
+                 : "Step 1 — Prepare Calculator & Battery Check (Write Firmware)")
                 .font(.headline)
 
-            Picker("Voyager CE Model:", selection: $selectedModel) {
-                Text("HP-12C CE").tag(Int32(VC_FLASH_MODEL_12C))
-                Text("HP-15C CE").tag(Int32(VC_FLASH_MODEL_15C))
-                Text("HP-16C CE").tag(Int32(VC_FLASH_MODEL_16C))
+            if mode == .read {
+                Picker("Voyager CE Model:", selection: $selectedModel) {
+                    Text("HP-12C CE").tag(Int32(VC_FLASH_MODEL_12C))
+                    Text("HP-15C CE").tag(Int32(VC_FLASH_MODEL_15C))
+                    Text("HP-16C CE").tag(Int32(VC_FLASH_MODEL_16C))
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
 
             Text("Connect the USB programming cable to your Mac and to the 6-pin programming connector inside the calculator's battery compartment.")
                 .fixedSize(horizontal: false, vertical: true)
@@ -209,10 +215,13 @@ struct FirmwareWizardView: View {
             Text("Step 3 — Choose & Verify Firmware File (.bin)").font(.headline)
 
             HStack {
-                Text(chosenURL?.lastPathComponent ?? "No file selected yet.")
+                Text(chosenLabel.isEmpty ? "No firmware loaded in VoyagerCalc — choose a .bin file." : chosenLabel)
                     .lineLimit(1).truncationMode(.middle)
                 Spacer()
-                Button("Choose .bin File…") { pickBinFile() }
+                if !usingCurrentFirmware && app.currentFirmwareForFlash != nil {
+                    Button("Use Current Firmware") { selectCurrentFirmware() }
+                }
+                Button(chosenData == nil ? "Choose .bin File…" : "Choose Another .bin File…") { pickBinFile() }
             }
 
             if !fileInfoText.isEmpty {
@@ -224,12 +233,9 @@ struct FirmwareWizardView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !fileWarnMsg.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label(fileWarnMsg, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                    Toggle("Advanced: I know the CE checksum is missing/wrong and want to write anyway", isOn: $overrideChecksum)
-                        .onChange(of: overrideChecksum) { _, _ in revalidateChosenFile() }
-                }
+                Label(fileWarnMsg + " (Allowed for custom or non-standard firmware.)", systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Text("Before writing, VoyagerCalc will automatically read and save a timestamped backup of your current firmware to Documents/VoyagerCalc Backups/Firmware/. Only the 112 KB firmware area is written; the built-in bootloader is never touched.")
@@ -362,6 +368,14 @@ struct FirmwareWizardView: View {
         }
     }
 
+    private func selectCurrentFirmware() {
+        guard let cur = app.currentFirmwareForFlash else { return }
+        chosenLabel = "Current VoyagerCalc firmware: \(cur.name)"
+        chosenData = cur.data
+        usingCurrentFirmware = true
+        revalidateChosenFile()
+    }
+
     private func pickBinFile() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "bin") ?? .data]
@@ -370,9 +384,9 @@ struct FirmwareWizardView: View {
         panel.directoryURL = SambaSerialMac.firmwareBackupDir()
         if panel.runModal() == .OK, let url = panel.url {
             if let data = try? Data(contentsOf: url) {
-                chosenURL = url
+                chosenLabel = url.lastPathComponent
                 chosenData = data
-                overrideChecksum = false
+                usingCurrentFirmware = false
                 revalidateChosenFile()
             }
         }
@@ -383,7 +397,7 @@ struct FirmwareWizardView: View {
         var info = vc_flash_image_info()
         let rc = data.withUnsafeBytes { raw -> Int32 in
             guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return Int32(VC_FLASH_ERR_IMAGE) }
-            return vc_flash_validate_image(base, data.count, selectedModel, &info)
+            return vc_flash_validate_image(base, data.count, Int32(VC_FLASH_MODEL_ANY), &info)
         }
         let desc = cString(info.model_desc)
         let cs = cString(info.checksum_hex)
@@ -396,7 +410,7 @@ struct FirmwareWizardView: View {
             canStartWrite = true
         } else if rc == Int32(VC_FLASH_ERR_CHECKSUM_WARN) {
             fileWarnMsg = cString(info.warning_msg)
-            canStartWrite = overrideChecksum
+            canStartWrite = true
         } else {
             fileBlockMsg = cString(info.error_msg)
             canStartWrite = false
@@ -511,9 +525,9 @@ struct FirmwareWizardView: View {
         opDetail = "Do not unplug the cable or close VoyagerCalc until finished."
 
         let portPath = verifiedPort
-        let modelShort = modelShortName
-        let expModel = selectedModel
-        let allowWarn: Int32 = (restoringBackup || overrideChecksum) ? 1 : 0
+        let modelShort = "VoyagerCE"
+        let expModel = Int32(VC_FLASH_MODEL_ANY)
+        let allowWarn: Int32 = 1
 
         Self.serialQueue.async {
             let awake = MacAwakeGuard(reason: "VoyagerCalc writing calculator firmware")
