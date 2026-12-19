@@ -237,6 +237,10 @@ final class AppModel: ObservableObject {
     /// What the USB link is doing ("Reading the calculator…"), nil when idle.
     @Published private(set) var linkStatus: String?
     @Published var pendingWrite: PendingWrite?
+    #if os(macOS)
+    @Published var firmwareWizardMode: FirmwareWizardMode?
+    func openFirmwareWizard(_ mode: FirmwareWizardMode) { firmwareWizardMode = mode }
+    #endif
     private let linkQueue = DispatchQueue(label: "VoyagerCalc.usb", qos: .userInitiated)
     private var linkTicket = 0
     #endif

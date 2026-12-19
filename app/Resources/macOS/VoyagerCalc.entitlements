@@ -7,6 +7,8 @@
 	<key>com.apple.security.files.bookmarks.app-scope</key><true/>
 	<!-- Calculator menu: the real calculator over USB HID (VID 0x03F0, PID 0x1341) -->
 	<key>com.apple.security.device.usb</key><true/>
+	<!-- Calculator Firmware (SAM-BA): serial CDC-ACM /dev/cu.usbmodem* (VID 0x03EB, PID 0x6124) -->
+	<key>com.apple.security.device.serial</key><true/>
 	<!-- Write to Calculator: the calculator's memory is backed up to ~/Documents/VoyagerCalc Backups/.
 	     A temporary exception: fine for our own builds, App Store review would want a folder the
 	     user picks instead. -->

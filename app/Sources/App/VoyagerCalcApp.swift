@@ -189,6 +189,11 @@ struct CalculatorCommands: Commands {
             #if os(macOS)
             Divider()
             Section("Real Calculator (USB)") { CalculatorLinkMenuItems(app: app) }
+            Divider()
+            Section("Calculator Firmware (SAM-BA)") {
+                Button("Read Firmware from Calculator…") { app.openFirmwareWizard(.read) }
+                Button("Write Firmware to Calculator…") { app.openFirmwareWizard(.write) }
+            }
             #endif
         }
         CommandMenu("Model") { ModelMenuItems(app: app) }

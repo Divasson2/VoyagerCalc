@@ -122,6 +122,7 @@ struct ContentView: View {
         }
         #if os(macOS)
         .background(WindowChromeSetter())        // one title bar colour across the window (0.6.7)
+        .sheet(item: $app.firmwareWizardMode) { mode in FirmwareWizardView(mode: mode, app: app) }
         #endif
         .onAppear { app.launch() }
         .onOpenURL { url in app.memoryPicked(.success(url)) }   // a .16c opened from Files / AirDrop / Finder

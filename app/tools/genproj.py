@@ -101,7 +101,7 @@ common = {
     "HEADER_SEARCH_PATHS": "$(SRCROOT)/../core/include",
     "GCC_C_LANGUAGE_STANDARD": "c11",
     "CLANG_ENABLE_MODULES": "YES",
-    "MARKETING_VERSION": "0.7.9",
+    "MARKETING_VERSION": "1.0.0",
     "VC_VERSION_SUFFIX": "",   # e.g. "-dev" for a development build; empty for a release
     "CURRENT_PROJECT_VERSION": "1",
     "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
