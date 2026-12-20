@@ -31,6 +31,27 @@ final class ModulesTests: XCTestCase {
         XCTAssertNil(mod.keyOverride(5))
     }
 
+    func testBuiltInFinancePacDiscoveryAndMemory() throws {
+        let mod = try XCTUnwrap(ModuleStore.find(id: "finance-pac", model: 15))
+        XCTAssertEqual(mod.name, "Finance Pac")
+        XCTAssertEqual(mod.model, 15)
+        XCTAssertEqual(mod.overlayTitle, "HP15c FINANCE")
+        XCTAssertTrue(mod.builtIn)
+
+        let mem = try mod.loadBaseMemory()
+        XCTAssertEqual(mem.count, 2048)
+
+        XCTAssertEqual(mod.keyOverride(0)?.yellowLabel, "n")
+        XCTAssertEqual(mod.keyOverride(0)?.yellowAction, [21, 0])
+        XCTAssertEqual(mod.keyOverride(6)?.yellowLabel, "%T")
+        XCTAssertEqual(mod.keyOverride(6)?.yellowAction, [21, 6])
+        XCTAssertEqual(mod.keyOverride(7)?.yellowLabel, "-TAX")
+        XCTAssertEqual(mod.keyOverride(7)?.blueLabel, "+TAX")
+        XCTAssertEqual(mod.keyOverride(7)?.blueAction, [21, 37, 7])
+        XCTAssertEqual(mod.keyOverride(26)?.blueLabel, "NPV")
+        XCTAssertEqual(mod.keyOverride(26)?.blueAction, [21, 37, 26])
+    }
+
     func testUserModuleDiscoveryAndStateStore() throws {
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("vc-mod-test-(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: tmp) }
