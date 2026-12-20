@@ -19,7 +19,7 @@ targets:
   VoyagerCalc-macOS:
     type: application
     platform: macOS
-    sources: [Sources, { path: ../core/src, name: C core }, { path: Resources/Faces, buildPhase: resources }, { path: Resources/Fonts, buildPhase: resources }, Resources/macOS/Assets.xcassets]
+    sources: [Sources, { path: ../core/src, name: C core }, { path: Resources/Faces, buildPhase: resources }, { path: Resources/Fonts, buildPhase: resources }, { path: Resources/Modules, buildPhase: resources, type: folder }, Resources/macOS/Assets.xcassets]
     settings:
       base:
         PRODUCT_NAME: VoyagerCalc
@@ -39,7 +39,7 @@ targets:
   VoyagerCalc-iOS:
     type: application
     platform: iOS
-    sources: [Sources, { path: ../core/src, name: C core }, { path: Resources/Faces, buildPhase: resources }, { path: Resources/Fonts, buildPhase: resources }, Resources/iOS/Assets.xcassets]
+    sources: [Sources, { path: ../core/src, name: C core }, { path: Resources/Faces, buildPhase: resources }, { path: Resources/Fonts, buildPhase: resources }, { path: Resources/Modules, buildPhase: resources, type: folder }, Resources/iOS/Assets.xcassets]
     settings:
       base:
         PRODUCT_NAME: VoyagerCalc
@@ -56,7 +56,7 @@ targets:
       - Tests/KitTests
       - Tests/AppTests
       - { path: Resources/Faces, buildPhase: resources }
-      - { path: Resources/Fonts, buildPhase: resources }
+      - { path: Resources/Fonts, buildPhase: resources }, { path: Resources/Modules, buildPhase: resources, type: folder }
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

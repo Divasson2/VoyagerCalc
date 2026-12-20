@@ -63,6 +63,8 @@ struct PhotoCalculatorFace: View {
     var pressPart: ((Int, KeyPart) -> Void)? = nil
     /// 0.7.9: a click on the model badge (not a key): cycle the model.
     var onBadge: (() -> Void)? = nil
+    /// Optional active HP-15C application module overlay.
+    var activeModule: CalcModule? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -89,9 +91,13 @@ struct PhotoCalculatorFace: View {
                         .frame(width: l.width, height: l.height)
                         .offset(x: l.minX, y: l.minY)
                         .allowsHitTesting(false)
+                    if let mod = activeModule, mod.model == model.id {
+                        ModuleOverlayView(model: model, face: face, size: size, module: mod, pressed: pressed)
+                            .allowsHitTesting(false)
+                    }
                     ForEach(model.keys.filter { pressed.contains($0.code) || ($0.style == .enter && pressed.contains(35)) }) { k in
                         if let r = face.keyRect(k.code) {
-                            PressedKey(photo: photo, cap: rect(r, in: size), size: size)
+                            PressedKey(photo: photo, cap: rect(r, in: size), size: size, blueOverride: (activeModule?.model == model.id ? activeModule?.keyOverride(k.code)?.blueLabel : nil))
                         }
                     }
                     ForEach(model.keys) { k in
@@ -102,6 +108,7 @@ struct PhotoCalculatorFace: View {
                             PhotoKeyArea(key: k, unit: rect(face.keyRect(k.style == .enter ? 24 : k.code)
                                                                  ?? face.keyRect(k.code) ?? h, in: size).height,
                                          zones: face.zones(k).map { local($0, area: r, in: size) },
+                                         moduleOverride: (activeModule?.model == model.id ? activeModule?.keyOverride(k.code) : nil),
                                          onPress: { part in
                                              if part != .face, let pp = pressPart { pp(k.code, part) } else { press(k.code) }
                                          },
@@ -152,10 +159,165 @@ struct PhotoCalculatorFace: View {
 }
 
 /// A pressed key: shadow where the cap was, the cap itself shifted down and darkened.
+private struct ModuleOverlayView: View {
+    let model: CalculatorModel
+    let face: PhotoFace
+    let size: CGSize
+    let module: CalcModule
+    let pressed: Set<Int>
+
+    private func rect(_ r: CGRect) -> CGRect {
+        CGRect(x: r.minX * size.width, y: r.minY * size.height, width: r.width * size.width, height: r.height * size.height)
+    }
+
+    var body: some View {
+        let keys = model.keys.filter { $0.code != 35 && face.keyRect($0.code) != nil }
+        let capH = face.keyRect(24).map { rect($0).height } ?? (size.height * 0.085)
+        let colPitch: CGFloat = {
+            if let r0 = face.keyRect(0), let r1 = face.keyRect(1) {
+                return rect(r1).midX - rect(r0).midX
+            }
+            return capH * 1.4
+        }()
+        let bounds: CGRect = {
+            var minX = CGFloat.greatestFiniteMagnitude
+            var minY = CGFloat.greatestFiniteMagnitude
+            var maxX: CGFloat = 0
+            var maxY: CGFloat = 0
+            for k in keys {
+                guard let kr = face.keyRect(k.code) else { continue }
+                let cap = rect(kr)
+                minX = min(minX, cap.minX)
+                maxX = max(maxX, cap.maxX)
+                maxY = max(maxY, cap.maxY)
+                if let z = face.zones(k), let fz = z.f {
+                    minY = min(minY, rect(fz).minY)
+                } else {
+                    minY = min(minY, cap.minY)
+                }
+            }
+            let padX = capH * 0.34, padTop = capH * 0.10, padBot = capH * 0.50
+            return CGRect(x: minX - padX, y: minY - padTop, width: (maxX - minX) + 2 * padX, height: (maxY - minY) + padTop + padBot)
+        }()
+        let plateR = capH * 0.14
+        let capR = capH * 0.10
+
+        ZStack(alignment: .topLeading) {
+            // 1) Matte-black silicone overlay sheet with crisp cutouts around every keycap
+            Canvas { ctx, _ in
+                var sheet = Path()
+                sheet.addRoundedRect(in: bounds, cornerSize: CGSize(width: plateR, height: plateR))
+                for k in keys {
+                    if let kr = face.keyRect(k.code) {
+                        let cap = rect(kr).insetBy(dx: -1, dy: -1)
+                        sheet.addRoundedRect(in: cap, cornerSize: CGSize(width: capR, height: capR))
+                    }
+                }
+                ctx.fill(sheet, with: .color(Color(red: 0x1C/255, green: 0x1D/255, blue: 0x20/255, opacity: 0.965)), style: FillStyle(eoFill: true))
+                ctx.stroke(Path(roundedRect: bounds, cornerRadius: plateR),
+                           with: .color(Color(red: 0x38/255, green: 0x3A/255, blue: 0x3E/255)),
+                           lineWidth: max(1, capH * 0.02))
+                for k in keys {
+                    if let kr = face.keyRect(k.code) {
+                        let cap = rect(kr).insetBy(dx: -1, dy: -1)
+                        ctx.stroke(Path(roundedRect: cap, cornerRadius: capR),
+                                   with: .color(Color(red: 0x0D/255, green: 0x0E/255, blue: 0x10/255)),
+                                   lineWidth: max(1, capH * 0.02))
+                    }
+                }
+                // 2) CLEAR bracket over keys 21..24
+                if let k21 = model.key(code: 21), let k24 = model.key(code: 24),
+                   let z21 = face.zones(k21)?.f, let r21 = face.keyRect(21), let r24 = face.keyRect(24) {
+                    let yLine = rect(z21).minY + capH * 0.08
+                    let xL = rect(r21).minX + capH * 0.04
+                    let xR = rect(r24).maxX - capH * 0.04
+                    let mid = (xL + xR) * 0.5
+                    let gap = capH * 0.52
+                    var br = Path()
+                    br.move(to: CGPoint(x: xL, y: yLine + capH * 0.08))
+                    br.addLine(to: CGPoint(x: xL, y: yLine))
+                    br.addLine(to: CGPoint(x: mid - gap, y: yLine))
+                    br.move(to: CGPoint(x: mid + gap, y: yLine))
+                    br.addLine(to: CGPoint(x: xR, y: yLine))
+                    br.addLine(to: CGPoint(x: xR, y: yLine + capH * 0.08))
+                    ctx.stroke(br, with: .color(Color(white: 0.85)), lineWidth: max(1, capH * 0.022))
+                }
+            }
+            .frame(width: size.width, height: size.height)
+
+            // CLEAR bracket text
+            if let k21 = model.key(code: 21), let z21 = face.zones(k21)?.f,
+               let r21 = face.keyRect(21), let r24 = face.keyRect(24) {
+                let yLine = rect(z21).minY + capH * 0.08
+                let mid = (rect(r21).minX + rect(r24).maxX) * 0.5
+                Text("CLEAR")
+                    .font(.system(size: max(6, capH * 0.17), weight: .bold))
+                    .foregroundColor(Color(white: 0.88))
+                    .frame(width: capH * 1.1, height: capH * 0.28)
+                    .position(x: mid, y: yLine)
+            }
+
+            // 3) Yellow labels above keycaps (module overrides + standard HP-15C labels)
+            ForEach(keys) { k in
+                let ov = module.keyOverride(k.code)
+                let isOverride = (ov?.yellowLabel.isEmpty == false)
+                let yText = isOverride ? ov!.yellowLabel : k.f
+                if !yText.isEmpty, let fz = face.zones(k)?.f {
+                    let fBox = rect(fz)
+                    let topPad = (k.code >= 21 && k.code <= 24) ? capH * 0.16 : capH * 0.04
+                    let w = colPitch * 0.94
+                    let h = max(8, fBox.height - topPad)
+                    Text(yText)
+                        .font(.system(size: max(7, capH * 0.26), weight: .bold))
+                        .foregroundColor(isOverride ? Color(rgb: 0xF6D55C) : Color(rgb: 0xDFB858))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.45)
+                        .frame(width: w, height: h, alignment: .center)
+                        .offset(x: fBox.midX - w / 2, y: fBox.minY + topPad)
+                }
+            }
+
+            // 4) Custom blue labels on overridden keycap lower bevels
+            ForEach(keys) { k in
+                if !pressed.contains(k.code), let ov = module.keyOverride(k.code), !ov.blueLabel.isEmpty, let kr = face.keyRect(k.code) {
+                    let cap = rect(kr)
+                    let gH = capH * 0.30
+                    let bevel = CGRect(x: cap.minX + cap.width * 0.04, y: cap.maxY - gH, width: cap.width * 0.92, height: gH - cap.height * 0.03)
+                    let twoLine = ov.blueLabel.contains("\n")
+                    ZStack {
+                        RoundedRectangle(cornerRadius: capR * 0.45, style: .continuous)
+                            .fill(Color(red: 0x1C/255, green: 0x1D/255, blue: 0x20/255))
+                        Text(ov.blueLabel)
+                            .font(.system(size: max(6, bevel.height * (twoLine ? 0.36 : 0.45)), weight: .bold))
+                            .foregroundColor(Color(rgb: 0x6AC3F0))
+                            .multilineTextAlignment(.center)
+                            .lineLimit(twoLine ? 2 : 1)
+                            .minimumScaleFactor(0.45)
+                            .padding(.horizontal, 1)
+                    }
+                    .frame(width: bevel.width, height: bevel.height)
+                    .offset(x: bevel.minX, y: bevel.minY)
+                }
+            }
+
+            // 5) Bottom-left overlay title
+            if !module.overlayTitle.isEmpty {
+                Text(module.overlayTitle)
+                    .font(.system(size: max(8, capH * 0.22), weight: .regular))
+                    .foregroundColor(Color(white: 0.82))
+                    .frame(width: colPitch * 3.0, height: capH * 0.36, alignment: .leading)
+                    .offset(x: bounds.minX + capH * 0.20, y: bounds.maxY - capH * 0.42)
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+}
+
 private struct PressedKey: View {
     let photo: Image
     let cap: CGRect
     let size: CGSize
+    var blueOverride: String? = nil
 
     var body: some View {
         let dy = max(1, cap.height * 0.045)
@@ -174,6 +336,23 @@ private struct PressedKey: View {
                         .offset(x: cap.minX, y: cap.minY + dy)
                 }
                 .brightness(-0.12)
+            if let bl = blueOverride, !bl.isEmpty {
+                let gH = cap.height * 0.30
+                let bevel = CGRect(x: cap.minX + cap.width * 0.04, y: cap.maxY - gH + dy, width: cap.width * 0.92, height: gH - cap.height * 0.03)
+                let twoLine = bl.contains("\n")
+                ZStack {
+                    RoundedRectangle(cornerRadius: corner * 0.45, style: .continuous)
+                        .fill(Color(red: 0x1C/255, green: 0x1D/255, blue: 0x20/255))
+                    Text(bl)
+                        .font(.system(size: max(6, bevel.height * (twoLine ? 0.36 : 0.45)), weight: .bold))
+                        .foregroundColor(Color(rgb: 0x6AC3F0))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(twoLine ? 2 : 1)
+                        .minimumScaleFactor(0.45)
+                }
+                .frame(width: bevel.width, height: bevel.height)
+                .offset(x: bevel.minX, y: bevel.minY)
+            }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .allowsHitTesting(false)
@@ -186,6 +365,7 @@ private struct PhotoKeyArea: View {
     let unit: CGFloat
     /// The key's gold / cap / blue zones, in this view's coordinates.
     var zones: KeyZones? = nil
+    var moduleOverride: ModuleKeyOverride? = nil
     let onPress: (KeyPart) -> Void
     let onRelease: () -> Void
 
@@ -201,7 +381,7 @@ private struct PhotoKeyArea: View {
             .contentShape(Rectangle())
             .overlay(alignment: .topLeading) {
                 // a subtle highlight on the legend under the pointer
-                if legendClicks, let p = hoverPart, p != .face, let r = zones?.rect(p) {
+                if let p = hoverPart, p != .face, isPartClickable(p), let r = zones?.rect(p) {
                     LegendHighlight(color: p == .fLabel ? Color(rgb: 0xE3A63A) : Color(rgb: 0x5DA9E8),
                                     corner: unit * 0.08, height: r.height)
                         .frame(width: r.width, height: r.height)
@@ -229,7 +409,10 @@ private struct PhotoKeyArea: View {
                 }
             }
             .modifier(KeyPressGesture(code: key.code, touching: $touching,
-                                      onPress: { p in onPress(legendClicks ? zones?.part(at: p) ?? .face : .face) }, onRelease: onRelease))
+                                      onPress: { p in
+                                          let part = zones?.part(at: p) ?? .face
+                                          onPress(isPartClickable(part) ? part : .face)
+                                      }, onRelease: onRelease))
             #if os(macOS)
             .onContinuousHover { phase in
                 switch phase {
@@ -245,10 +428,20 @@ private struct PhotoKeyArea: View {
             .accessibilityAction { onPress(.face); onRelease() }
     }
 
+    private func isPartClickable(_ part: KeyPart) -> Bool {
+        switch part {
+        case .face: return true
+        case .fLabel: return legendClicks || (moduleOverride?.yellowAction.isEmpty == false)
+        case .gLabel: return legendClicks || (moduleOverride?.blueAction.isEmpty == false)
+        }
+    }
+
     private var helpText: String {
         var t = key.shortcutHelp
-        if !key.f.isEmpty { t += " — gold legend: f \(key.f)" }
-        if !key.g.isEmpty { t += " — blue legend: g \(key.g)" }
+        if let y = moduleOverride?.yellowLabel, !y.isEmpty { t += " — module yellow: \(y)" }
+        else if !key.f.isEmpty { t += " — gold legend: f \(key.f)" }
+        if let b = moduleOverride?.blueLabel, !b.isEmpty { t += " — module blue: \(b.replacingOccurrences(of: "\n", with: " "))" }
+        else if !key.g.isEmpty { t += " — blue legend: g \(key.g)" }
         return t
     }
 

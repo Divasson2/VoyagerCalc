@@ -51,12 +51,14 @@ c_hdr = sorted(glob.glob(os.path.join(ROOT, "core/src/*.h"))) + [os.path.join(RO
 tests = sorted(glob.glob(os.path.join(APP, "Tests/KitTests/*.swift")) + glob.glob(os.path.join(APP, "Tests/AppTests/*.swift")))
 faces = sorted(glob.glob(os.path.join(APP, "Resources/Faces/*.png")))   # photo faces (art/tools/make_faces.py)
 fonts = sorted(glob.glob(os.path.join(APP, "Resources/Fonts/*.ttf")))   # 0.6.7: the two HP 15C Simulator fonts (art/fonts), bundled
+modules_dir = os.path.join(APP, "Resources/Modules")
 mac_assets = os.path.join(APP, "Resources/macOS/Assets.xcassets")   # app icon (art/icon/make_appiconsets.py)
 ios_assets = os.path.join(APP, "Resources/iOS/Assets.xcassets")
 plists = [os.path.join(APP, p) for p in ["Resources/macOS/Info.plist", "Resources/iOS/Info.plist", "Resources/macOS/VoyagerCalc.entitlements"]]
 
 def ftype(p):
     e = os.path.splitext(p)[1]
+    if os.path.isdir(p) and not p.endswith(".xcassets"): return "folder"
     return {".swift": "sourcecode.swift", ".c": "sourcecode.c.c", ".h": "sourcecode.c.h", ".plist": "text.plist.xml",
             ".entitlements": "text.plist.entitlements", ".modulemap": "sourcecode.module-map", ".png": "image.png", ".ttf": "file", ".xcassets": "folder.assetcatalog"}.get(e, "text")
 
@@ -80,7 +82,7 @@ g_c = group("C core (../core)", c_src + c_hdr)
 g_tests = group("Tests", tests)
 g_faces = group("Faces", faces)
 g_fonts = group("Fonts", fonts)
-g_res = group("Resources", plists + [mac_assets, ios_assets], [g_faces, g_fonts])
+g_res = group("Resources", plists + [mac_assets, ios_assets, modules_dir], [g_faces, g_fonts])
 
 products = {}
 def product(name, kind, ext):
@@ -144,7 +146,7 @@ t_mac = target("VoyagerCalc-macOS", p_mac, "com.apple.product-type.application",
     "CODE_SIGN_STYLE": "Manual", "CODE_SIGN_IDENTITY": "-", "DEVELOPMENT_TEAM": "",
     "ENABLE_HARDENED_RUNTIME": "YES", "COMBINE_HIDPI_IMAGES": "YES",
     "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/../Frameworks",
-    "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"}, faces + fonts + [mac_assets],
+    "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"}, faces + fonts + [mac_assets, modules_dir],
     # Release (Product > Archive): Developer ID signed, hardened runtime, no get-task-allow, so it can be notarized
     release={"CODE_SIGN_IDENTITY": "Developer ID Application: The Calculator Store SLNE (XZKHVBD7Q9)",
              "DEVELOPMENT_TEAM": "XZKHVBD7Q9", "CODE_SIGN_INJECT_BASE_ENTITLEMENTS": "NO",
@@ -154,12 +156,12 @@ t_ios = target("VoyagerCalc-iOS", p_ios, "com.apple.product-type.application", a
     "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "TARGETED_DEVICE_FAMILY": "1,2",
     "INFOPLIST_FILE": "Resources/iOS/Info.plist", "CODE_SIGN_STYLE": "Automatic", "DEVELOPMENT_TEAM": "",
     "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks",
-    "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"}, faces + fonts + [ios_assets])
+    "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"}, faces + fonts + [ios_assets, modules_dir])
 t_test = target("VoyagerCalcTests", p_test, "com.apple.product-type.bundle.unit-test", lib_sources + tests, {
     "PRODUCT_NAME": "VoyagerCalcTests", "PRODUCT_BUNDLE_IDENTIFIER": BUNDLE_ID + ".tests", "SDKROOT": "macosx",
     "SUPPORTED_PLATFORMS": "macosx", "MACOSX_DEPLOYMENT_TARGET": "14.0", "GENERATE_INFOPLIST_FILE": "YES",
     "CODE_SIGN_STYLE": "Manual", "CODE_SIGN_IDENTITY": "-", "DEVELOPMENT_TEAM": "",
-    "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks"}, faces + fonts)
+    "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks"}, faces + fonts + [modules_dir])
 
 proj_cfgs = []
 for cfg in ("Debug", "Release"):

@@ -68,7 +68,7 @@ struct CalculatorView: View {
                 PhotoCalculatorFace(model: app.model, face: face, lcd: app.snapshot.lcd, pressed: app.pressedKeys,
                                     press: { app.press($0) }, release: { app.release($0) },
                                     pressPart: { app.press($0, part: $1) },
-                                    onBadge: { app.cycleModel() })
+                                    onBadge: { app.cycleModel() }, activeModule: app.activeModule)
                     .frame(width: geo.size.width, height: geo.size.height)
             } else {
                 CalculatorFace(model: app.model, lcd: app.snapshot.lcd, pressed: app.pressedKeys,

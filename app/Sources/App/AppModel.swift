@@ -260,6 +260,11 @@ final class AppModel: ObservableObject {
 
     /// View ▸ Click f/g Labels (0.7.1, on by default as in the Qt app): a click on a gold / blue legend presses f / g and the key.
     /// Off: the whole key area (legends included) is the key itself.
+    /// Active HP-15C application module (overlay + dedicated RAM slot), nil = standard HP-15C.
+    @Published var activeModule: CalcModule? = nil
+    @Published var availableModules: [CalcModule] = ModuleStore.discover(model: 15)
+    var isModulesAvailable: Bool { isRunning && hasMemoryFiles && model.id == 15 && !isSwitchingModel }
+
     @Published var legendClicks: Bool = UserDefaults.standard.object(forKey: AppModel.legendClicksKey) as? Bool ?? true {
         didSet { UserDefaults.standard.set(legendClicks, forKey: AppModel.legendClicksKey) }
     }
@@ -498,14 +503,89 @@ final class AppModel: ObservableObject {
         latchedKeys = []; latch = KeyLatch()
         inspection = nil
         modeMemory = [:]
+        activeModule = nil
     }
 
     /// Turn the calculator off and keep its memory for the next launch (blocking, short).
     func saveStateNow(turnBackOn: Bool = false) {
         guard let e = engine, hasMemoryFiles else { return }      // HP's original firmware: no memory image to keep
+        if let mod = activeModule {
+            if let mem = e.performAndWait(timeout: 3, { m in try? m.memory(turnBackOn: turnBackOn) }), let data = mem {
+                if persistState { ModuleStateStore.save(firmwareID: firmwareID, moduleID: mod.id, memory: data) }
+            }
+            return
+        }
         if let r = e.performAndWait(timeout: 3, { m in try? m.savedState(turnBackOn: turnBackOn) }), let s = r {
             if persistState { stateStore.save(s) }
         }
+    }
+
+    // MARK: HP-15C Modules
+
+    func refreshModules() {
+        availableModules = ModuleStore.discover(model: 15)
+    }
+
+    func activateModule(_ id: String) {
+        guard let e = engine, isModulesAvailable else { return }
+        if activeModule?.id == id { return }
+        refreshModules()
+        guard let found = availableModules.first(where: { $0.id == id }) else {
+            errorMessage = "Module “\(id)” was not found."
+            return
+        }
+        let targetMem: Data
+        if let saved = ModuleStateStore.load(firmwareID: firmwareID, moduleID: found.id) {
+            targetMem = saved
+        } else {
+            do { targetMem = try found.loadBaseMemory() }
+            catch { errorMessage = error.localizedDescription; return }
+        }
+        // Preserve current RAM (normal HP-15C or previous module) before switching
+        saveStateNow(turnBackOn: true)
+        e.send(.loadMemory(targetMem) { [weak self] err in
+            guard let self else { return }
+            if let err { self.errorMessage = "Could not load module “\(found.name)”: \(err.localizedDescription)"; return }
+            self.activeModule = found
+            if self.persistState { ModuleStateStore.save(firmwareID: self.firmwareID, moduleID: found.id, memory: targetMem) }
+        })
+    }
+
+    func deactivateModule(restoreNormal: Bool = true) {
+        guard let mod = activeModule else { return }
+        if let e = engine, hasMemoryFiles {
+            if let mem = e.performAndWait(timeout: 3, { m in try? m.memory(turnBackOn: true) }), let data = mem {
+                if persistState { ModuleStateStore.save(firmwareID: firmwareID, moduleID: mod.id, memory: data) }
+            }
+        }
+        activeModule = nil
+        if restoreNormal, let e = engine, hasMemoryFiles, model.id == 15,
+           let saved = stateStore.load(firmwareID: firmwareID), saved.memory.count == 2048 {
+            e.send(.loadMemory(saved.memory) { _ in })
+        }
+    }
+
+    func resetModuleMemory() {
+        guard let mod = activeModule, let e = engine, hasMemoryFiles else { return }
+        do {
+            let base = try mod.loadBaseMemory()
+            e.send(.loadMemory(base) { [weak self] err in
+                guard let self else { return }
+                if let err { self.errorMessage = "Could not reset module memory: \(err.localizedDescription)"; return }
+                ModuleStateStore.clear(firmwareID: self.firmwareID, moduleID: mod.id)
+                if self.persistState { ModuleStateStore.save(firmwareID: self.firmwareID, moduleID: mod.id, memory: base) }
+            })
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func openModulesFolder() {
+        let dir = ModuleStore.userModulesURL
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        #if os(macOS)
+        NSWorkspace.shared.open(dir)
+        #endif
     }
 
     func resumeAfterBackground() {
@@ -544,6 +624,15 @@ final class AppModel: ObservableObject {
     /// functions (`fromKeyboard`) always press the shift.
     func press(_ code: Int, part: KeyPart, fromKeyboard: Bool = false) {
         guard engine != nil else { return }
+        let prgmMode = snapshot.lcd.annunciators(for: model).contains { $0.label == "PRGM" }
+        if !fromKeyboard, let mod = activeModule, mod.model == model.id, !prgmMode, let ov = mod.keyOverride(code) {
+            let action = (part == .fLabel) ? ov.yellowAction : (part == .gLabel) ? ov.blueAction : []
+            if !action.isEmpty {
+                clickSound()
+                performKeys(action)
+                return
+            }
+        }
         guard legendClicks || fromKeyboard, let k = model.key(code: code), let shift = k.shift(for: part) else { return press(code) }
         clickSound()
         apply(latch.unlatchAll())
@@ -700,6 +789,7 @@ final class AppModel: ObservableObject {
     /// The face, keys and inspector follow the new model as soon as the engine sees it.
     func switchModel(to v: Int, then next: (@MainActor () -> Void)? = nil) {
         guard let e = engine else { return }
+        if activeModule != nil { deactivateModule(restoreNormal: true) }
         releaseLatchedKeys()
         isSwitchingModel = true
         if skin != .automatic { skin = .automatic }      // show the chosen model's own face

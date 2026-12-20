@@ -197,6 +197,46 @@ struct CalculatorCommands: Commands {
             #endif
         }
         CommandMenu("Model") { ModelMenuItems(app: app) }
+        CommandMenu("Modules") { ModulesMenuItems(app: app) }
         CommandMenu("Keys") { KeysMenuItems(app: app) }
+    }
+}
+
+
+struct ModulesMenuItems: View {
+    @ObservedObject var app: AppModel
+
+    var body: some View {
+        if !app.isModulesAvailable {
+            Text("Available for HP-15C images")
+        } else {
+            Button {
+                app.deactivateModule(restoreNormal: true)
+            } label: {
+                if app.activeModule == nil {
+                    Label("None (Standard HP-15C)", systemImage: "checkmark")
+                } else {
+                    Text("None (Standard HP-15C)")
+                }
+            }
+            if !app.availableModules.isEmpty {
+                Divider()
+                ForEach(app.availableModules) { mod in
+                    Button {
+                        app.activateModule(mod.id)
+                    } label: {
+                        if app.activeModule?.id == mod.id {
+                            Label(mod.name, systemImage: "checkmark")
+                        } else {
+                            Text(mod.name)
+                        }
+                    }
+                }
+            }
+            Divider()
+            Button("Reset Module Memory") { app.resetModuleMemory() }
+                .disabled(app.activeModule == nil)
+            Button("Open Modules Folder…") { app.openModulesFolder() }
+        }
     }
 }
