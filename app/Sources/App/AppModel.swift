@@ -54,6 +54,10 @@ enum PendingAction: Equatable, Identifiable {
     case loadMemoryAnyway(Data, source: String, reason: String)
     /// The memory needs another image of this firmware (15.2 double memory): switch, then load.
     case switchThenLoad(Data, source: String, variant: Int, reason: String)
+    /// Load an HP-15C application module (offering to back up current memory first).
+    case activateModule(id: String, name: String)
+    /// Reload the active module's fresh bundled memory file.
+    case resetModuleMemory(name: String)
     var id: String {
         switch self {
         case .switchModel(let v, _): return "switch\(v)"
@@ -61,6 +65,8 @@ enum PendingAction: Equatable, Identifiable {
         case .loadMemory(_, let src): return "load " + src
         case .loadMemoryAnyway(_, let src, _): return "load anyway " + src
         case .switchThenLoad(_, let src, let v, _): return "switch \(v) load " + src
+        case .activateModule(let id, _): return "module " + id
+        case .resetModuleMemory(let name): return "reset module " + name
         }
     }
     var title: String {
@@ -70,6 +76,8 @@ enum PendingAction: Equatable, Identifiable {
         case .loadMemory(_, let src): return "Load the memory from \(src)?"
         case .loadMemoryAnyway(_, let src, _): return "The memory from \(src) may not fit"
         case .switchThenLoad(_, let src, let v, _): return "The memory from \(src) is for the HP-\(CalculatorMachine.variantName(v))"
+        case .activateModule(_, let name): return "Load \(name)?"
+        case .resetModuleMemory(let name): return "Reset \(name) memory?"
         }
     }
     var message: String {
@@ -82,6 +90,14 @@ enum PendingAction: Equatable, Identifiable {
         case .loadMemory(_, let src): return "This replaces the emulator's memory (programs, registers and settings) with the one from \(src). You can save a backup of the emulator's memory first."
         case .loadMemoryAnyway(_, _, let reason): return reason + " You can load it anyway; save a backup of the emulator's memory first if you want to keep it."
         case .switchThenLoad(_, _, _, let reason): return reason
+        case .activateModule(_, let name): return "Save a backup of current calculator memory before loading \(name)? Any changes you make while using the module are saved automatically when you exit it."
+        case .resetModuleMemory: return "This replaces the module's current memory with the fresh supplied memory file. You can save a backup first."
+        }
+    }
+    var backupTitle: String {
+        switch self {
+        case .activateModule: return "Save Backup & Load…"
+        default: return "Save Backup First…"
         }
     }
     var confirmTitle: String {
@@ -91,6 +107,8 @@ enum PendingAction: Equatable, Identifiable {
         case .loadMemory: return "Load Memory"
         case .loadMemoryAnyway: return "Load Anyway"
         case .switchThenLoad(_, _, let v, _): return "Switch to \(CalculatorMachine.variantName(v)) and Load"
+        case .activateModule: return "Load Without Backup"
+        case .resetModuleMemory: return "Reset Module Memory"
         }
     }
 }
@@ -527,6 +545,17 @@ final class AppModel: ObservableObject {
     }
 
     func activateModule(_ id: String) {
+        guard engine != nil, isModulesAvailable else { return }
+        if activeModule?.id == id { return }
+        refreshModules()
+        guard let found = availableModules.first(where: { $0.id == id }) else {
+            errorMessage = "Module “\(id)” was not found."
+            return
+        }
+        pendingAction = .activateModule(id: found.id, name: found.name)
+    }
+
+    private func performActivateModule(_ id: String) {
         guard let e = engine, isModulesAvailable else { return }
         if activeModule?.id == id { return }
         refreshModules()
@@ -566,6 +595,11 @@ final class AppModel: ObservableObject {
     }
 
     func resetModuleMemory() {
+        guard let mod = activeModule, engine != nil, hasMemoryFiles else { return }
+        pendingAction = .resetModuleMemory(name: mod.name)
+    }
+
+    private func performResetModuleMemory() {
         guard let mod = activeModule, let e = engine, hasMemoryFiles else { return }
         do {
             let base = try mod.loadBaseMemory()
@@ -746,11 +780,19 @@ final class AppModel: ObservableObject {
         return images[(i + 1) % images.count]
     }
 
-    /// The confirmation's "Save Backup First…": save a memory file, then go on.
+    /// The confirmation's "Save Backup First…" / "Save Backup & Load…": save a memory file, then go on.
     func backupThenConfirm(_ a: PendingAction) {
         pendingAction = nil
         afterExport = a
-        saveMemory()
+        switch a {
+        case .activateModule, .resetModuleMemory:
+            let fmt = DateFormatter()
+            fmt.locale = Locale(identifier: "en_US_POSIX")
+            fmt.dateFormat = "yyyy-MM-dd"
+            saveMemory(suggestedBaseName: "HP-15C-Backup-\(fmt.string(from: Date()))")
+        default:
+            saveMemory()
+        }
     }
 
     func confirm(_ a: PendingAction) {
@@ -782,6 +824,10 @@ final class AppModel: ObservableObject {
             })
         case .switchThenLoad(let data, _, let v, _):
             switchModel(to: v) { [weak self] in self?.confirm(.loadMemory(data, source: "")) }
+        case .activateModule(let id, _):
+            performActivateModule(id)
+        case .resetModuleMemory:
+            performResetModuleMemory()
         }
     }
 
@@ -905,11 +951,15 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func saveMemory() {
+    func saveMemory(suggestedBaseName: String? = nil) {
         guard hasMemoryFiles else { return stockUnavailable("Saving a memory file") }
         exportKind = .memory; exportType = .memoryType(for: model)
-        exportNameOverride = memoryFileName.map { exportNames.name(for: ExportKind.memory.rawValue, default: ($0 as NSString).deletingPathExtension) }
-            ?? exportNames.name(for: ExportKind.memory.rawValue, default: "Calculator memory")
+        if let suggestedBaseName, !suggestedBaseName.isEmpty {
+            exportNameOverride = suggestedBaseName
+        } else {
+            exportNameOverride = memoryFileName.map { exportNames.name(for: ExportKind.memory.rawValue, default: ($0 as NSString).deletingPathExtension) }
+                ?? exportNames.name(for: ExportKind.memory.rawValue, default: "Calculator memory")
+        }
         engine?.send(.saveState { [weak self] r in
             switch r {
             case .success(let s): self?.offerMemorySave(s.memory)

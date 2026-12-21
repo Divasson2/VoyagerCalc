@@ -144,7 +144,7 @@ struct ContentView: View {
         .confirmationDialog(app.pendingAction?.title ?? "", isPresented: Binding(
             get: { app.pendingAction != nil }, set: { if !$0 { app.pendingAction = nil } }),
             titleVisibility: .visible, presenting: app.pendingAction) { a in
-            Button("Save Backup First…") { app.backupThenConfirm(a) }
+            Button(a.backupTitle) { app.backupThenConfirm(a) }
             Button(a.confirmTitle, role: .destructive) { app.confirm(a) }
             Button("Cancel", role: .cancel) { app.pendingAction = nil }
         } message: { a in

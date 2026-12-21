@@ -36,7 +36,7 @@ public struct CalcModule: Identifiable, Equatable, Sendable {
         let data = try Data(contentsOf: memoryURL)
         guard data.count == 2048 else {
             throw NSError(domain: "VoyagerCalc.Modules", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Module memory file (memoryFile) is (data.count) bytes (expected 2048)."
+                NSLocalizedDescriptionKey: "Module memory file \(memoryFile) is \(data.count) bytes (expected 2048)."
             ])
         }
         return data
@@ -145,7 +145,7 @@ public enum ModuleStateStore {
     private static func stateURL(firmwareID: String, moduleID: String, baseDir: URL? = nil) -> URL {
         let dir = baseDir ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("VoyagerCalc/State", isDirectory: true)
-        return dir.appendingPathComponent("module-(firmwareID.prefix(16))-(safeID(moduleID)).vcmem")
+        return dir.appendingPathComponent("module-\(firmwareID.prefix(16))-\(safeID(moduleID)).vcmem")
     }
 
     public static func load(firmwareID: String, moduleID: String, baseDir: URL? = nil) -> Data? {

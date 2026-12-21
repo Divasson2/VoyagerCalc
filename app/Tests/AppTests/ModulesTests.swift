@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 José González Divassón
+import CryptoKit
 import XCTest
 
 final class ModulesTests: XCTestCase {
@@ -81,5 +82,64 @@ final class ModulesTests: XCTestCase {
         XCTAssertEqual(ModuleStateStore.load(firmwareID: fw, moduleID: "aviation-pac", baseDir: tmp), ram)
         ModuleStateStore.clear(firmwareID: fw, moduleID: "aviation-pac", baseDir: tmp)
         XCTAssertNil(ModuleStateStore.load(firmwareID: fw, moduleID: "aviation-pac", baseDir: tmp))
+    }
+
+    func testBundledMemoryChecksums() throws {
+        let av = try XCTUnwrap(ModuleStore.find(id: "aviation-pac", model: 15))
+        let fi = try XCTUnwrap(ModuleStore.find(id: "finance-pac", model: 15))
+        let avMem = try av.loadBaseMemory()
+        let fiMem = try fi.loadBaseMemory()
+        XCTAssertEqual(avMem.count, 2048)
+        XCTAssertEqual(fiMem.count, 2048)
+        let avHex = SHA256.hash(data: avMem).map { String(format: "%02x", $0) }.joined()
+        let fiHex = SHA256.hash(data: fiMem).map { String(format: "%02x", $0) }.joined()
+        XCTAssertEqual(avHex, "2cbb43d9f767848bec893f9ee00c7ccda761904656885d0a9a5fb48106815e5b")
+        XCTAssertEqual(fiHex, "9f657e04cb00bebf352f05cdaf32b39f3ebc4204f43144d45c2e06bcd0e2b92d")
+    }
+
+    func testPendingActionModuleLifecycleTexts() {
+        let act = PendingAction.activateModule(id: "aviation-pac", name: "Aviation Pac")
+        XCTAssertEqual(act.title, "Load Aviation Pac?")
+        XCTAssertTrue(act.message.contains("backup"))
+        XCTAssertEqual(act.backupTitle, "Save Backup & Load…")
+        XCTAssertEqual(act.confirmTitle, "Load Without Backup")
+
+        let rst = PendingAction.resetModuleMemory(name: "Finance Pac")
+        XCTAssertEqual(rst.title, "Reset Finance Pac memory?")
+        XCTAssertTrue(rst.message.contains("fresh supplied memory"))
+        XCTAssertEqual(rst.backupTitle, "Save Backup First…")
+        XCTAssertEqual(rst.confirmTitle, "Reset Module Memory")
+    }
+
+    func testPerModulePersistenceAndResetLifecycle() throws {
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("vc-mod-lifecycle-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tmp) }
+        let fw = "abcdef0123456789abcdef0123456789"
+        let av = try XCTUnwrap(ModuleStore.find(id: "aviation-pac", model: 15))
+        let fi = try XCTUnwrap(ModuleStore.find(id: "finance-pac", model: 15))
+        let baseAv = try av.loadBaseMemory()
+        let baseFi = try fi.loadBaseMemory()
+
+        // First entry: no saved state yet -> falls back to bundled .vcmem
+        XCTAssertNil(ModuleStateStore.load(firmwareID: fw, moduleID: av.id, baseDir: tmp))
+
+        // Exit Aviation Pac after editing -> saved state differs from base
+        var editedAv = baseAv
+        editedAv[0] ^= 0x55
+        ModuleStateStore.save(firmwareID: fw, moduleID: av.id, memory: editedAv, baseDir: tmp)
+        XCTAssertEqual(ModuleStateStore.load(firmwareID: fw, moduleID: av.id, baseDir: tmp), editedAv)
+
+        // Switch to Finance Pac and edit it -> both modules keep independent saved states
+        var editedFi = baseFi
+        editedFi[1] ^= 0xAA
+        ModuleStateStore.save(firmwareID: fw, moduleID: fi.id, memory: editedFi, baseDir: tmp)
+        XCTAssertEqual(ModuleStateStore.load(firmwareID: fw, moduleID: av.id, baseDir: tmp), editedAv)
+        XCTAssertEqual(ModuleStateStore.load(firmwareID: fw, moduleID: fi.id, baseDir: tmp), editedFi)
+
+        // Reset Finance Pac -> clears override and restores fresh bundled .vcmem
+        ModuleStateStore.clear(firmwareID: fw, moduleID: fi.id, baseDir: tmp)
+        XCTAssertNil(ModuleStateStore.load(firmwareID: fw, moduleID: fi.id, baseDir: tmp))
+        ModuleStateStore.save(firmwareID: fw, moduleID: fi.id, memory: baseFi, baseDir: tmp)
+        XCTAssertEqual(ModuleStateStore.load(firmwareID: fw, moduleID: fi.id, baseDir: tmp), baseFi)
     }
 }
