@@ -238,6 +238,9 @@ struct ModulesMenuItems: View {
                 Text(legend)
             }
             Divider()
+            if let mod = app.activeModule, mod.manualURL != nil {
+                Button("Open \(mod.name) Manual…") { app.openModuleManual() }
+            }
             Button("Reset Module Memory") { app.resetModuleMemory() }
                 .disabled(app.activeModule == nil)
             Button("Open Modules Folder…") { app.openModulesFolder() }

@@ -23,6 +23,7 @@ public struct CalcModule: Identifiable, Equatable, Sendable {
     public let name: String
     public let model: Int
     public let memoryFile: String
+    public let manualFile: String
     public let overlayTitle: String
     public let blueLabelScale: Double
     public let menuLegend: String
@@ -33,6 +34,12 @@ public struct CalcModule: Identifiable, Equatable, Sendable {
     public func keyOverride(_ code: Int) -> ModuleKeyOverride? { keys[code] }
 
     public var memoryURL: URL { baseURL.appendingPathComponent(memoryFile) }
+
+    public var manualURL: URL? {
+        guard !manualFile.isEmpty else { return nil }
+        let url = baseURL.appendingPathComponent(manualFile)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
 
     public func loadBaseMemory() throws -> Data {
         let data = try Data(contentsOf: memoryURL)
@@ -64,6 +71,7 @@ public enum ModuleStore {
         var name: String
         var model: Int?
         var memoryFile: String
+        var manualFile: String?
         var overlayTitle: String?
         var blueLabelScale: Double?
         var menuLegend: String?
@@ -102,6 +110,7 @@ public enum ModuleStore {
             name: name,
             model: raw.model ?? 15,
             memoryFile: memoryFile,
+            manualFile: raw.manualFile?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
             overlayTitle: (title?.isEmpty == false) ? title! : name,
             blueLabelScale: blueScale,
             menuLegend: raw.menuLegend?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",

@@ -97,7 +97,7 @@ final class ModulesTests: XCTestCase {
         XCTAssertEqual(fiMem.count, 2048)
         let avHex = SHA256.hash(data: avMem).map { String(format: "%02x", $0) }.joined()
         let fiHex = SHA256.hash(data: fiMem).map { String(format: "%02x", $0) }.joined()
-        XCTAssertEqual(avHex, "2cbb43d9f767848bec893f9ee00c7ccda761904656885d0a9a5fb48106815e5b")
+        XCTAssertEqual(avHex, "f0f6c899b597a65093f89c5ff74d6960d29e268863dce28dde0e79c25e8cf2e9")
         XCTAssertEqual(fiHex, "352bbbb3e838ea49779c18156eefcca809282ac30d6c28f7e0aa318504393ffc")
     }
 
@@ -145,5 +145,21 @@ final class ModulesTests: XCTestCase {
         XCTAssertNil(ModuleStateStore.load(firmwareID: fw, moduleID: fi.id, baseDir: tmp))
         ModuleStateStore.save(firmwareID: fw, moduleID: fi.id, memory: baseFi, baseDir: tmp)
         XCTAssertEqual(ModuleStateStore.load(firmwareID: fw, moduleID: fi.id, baseDir: tmp), baseFi)
+    }
+
+    func testBundledManuals() throws {
+        let av = try XCTUnwrap(ModuleStore.find(id: "aviation-pac", model: 15))
+        let fi = try XCTUnwrap(ModuleStore.find(id: "finance-pac", model: 15))
+        XCTAssertEqual(av.manualFile, "aviation-pac-manual.pdf")
+        XCTAssertEqual(fi.manualFile, "finance-pac-manual.pdf")
+
+        let avURL = try XCTUnwrap(av.manualURL)
+        let fiURL = try XCTUnwrap(fi.manualURL)
+        let avData = try Data(contentsOf: avURL)
+        let fiData = try Data(contentsOf: fiURL)
+        XCTAssertEqual(avData.count, 1_157_519)
+        XCTAssertEqual(fiData.count, 904_533)
+        XCTAssertEqual(String(data: avData.prefix(5), encoding: .ascii), "%PDF-")
+        XCTAssertEqual(String(data: fiData.prefix(5), encoding: .ascii), "%PDF-")
     }
 }

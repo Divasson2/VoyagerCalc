@@ -614,6 +614,13 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func openModuleManual() {
+        guard let url = activeModule?.manualURL else { return }
+        #if os(macOS)
+        NSWorkspace.shared.open(url)
+        #endif
+    }
+
     func openModulesFolder() {
         let dir = ModuleStore.userModulesURL
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
