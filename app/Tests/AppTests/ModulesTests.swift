@@ -10,6 +10,7 @@ final class ModulesTests: XCTestCase {
         XCTAssertEqual(mod.model, 15)
         XCTAssertEqual(mod.overlayTitle, "HP15c Aviation Pac")
         XCTAssertEqual(mod.blueLabelScale, 1.0)
+        XCTAssertEqual(mod.menuLegend, "Yellow: GSB A–E, GSB 0–9  ·  Blue: GSB .4–.9")
         XCTAssertTrue(mod.builtIn)
 
         let mem = try mod.loadBaseMemory()
@@ -48,6 +49,7 @@ final class ModulesTests: XCTestCase {
         XCTAssertEqual(mod.keyOverride(6)?.yellowLabel, "%T")
         XCTAssertEqual(mod.keyOverride(6)?.yellowAction, [21, 6])
         XCTAssertEqual(mod.blueLabelScale, 1.48)
+        XCTAssertEqual(mod.menuLegend, "Yellow: GSB A–E, GSB 0–9  ·  Blue: GSB .0–.9")
         XCTAssertEqual(mod.keyOverride(7)?.yellowLabel, "-TAX")
         XCTAssertEqual(mod.keyOverride(7)?.blueLabel, "+TAX")
         XCTAssertEqual(mod.keyOverride(7)?.blueAction, [21, 37, 7])

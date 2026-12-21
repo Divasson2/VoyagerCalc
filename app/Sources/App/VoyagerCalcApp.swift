@@ -233,6 +233,10 @@ struct ModulesMenuItems: View {
                     }
                 }
             }
+            if let legend = app.activeModule?.menuLegend, !legend.isEmpty {
+                Divider()
+                Text(legend)
+            }
             Divider()
             Button("Reset Module Memory") { app.resetModuleMemory() }
                 .disabled(app.activeModule == nil)

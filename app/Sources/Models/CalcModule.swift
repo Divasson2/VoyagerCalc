@@ -25,6 +25,7 @@ public struct CalcModule: Identifiable, Equatable, Sendable {
     public let memoryFile: String
     public let overlayTitle: String
     public let blueLabelScale: Double
+    public let menuLegend: String
     public let keys: [Int: ModuleKeyOverride]
     public let baseURL: URL
     public let builtIn: Bool
@@ -65,6 +66,7 @@ public enum ModuleStore {
         var memoryFile: String
         var overlayTitle: String?
         var blueLabelScale: Double?
+        var menuLegend: String?
         var keys: [String: RawKey]?
     }
 
@@ -102,6 +104,7 @@ public enum ModuleStore {
             memoryFile: memoryFile,
             overlayTitle: (title?.isEmpty == false) ? title! : name,
             blueLabelScale: blueScale,
+            menuLegend: raw.menuLegend?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
             keys: parsedKeys,
             baseURL: baseURL,
             builtIn: builtIn
