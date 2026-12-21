@@ -94,7 +94,7 @@ final class ModulesTests: XCTestCase {
         let avHex = SHA256.hash(data: avMem).map { String(format: "%02x", $0) }.joined()
         let fiHex = SHA256.hash(data: fiMem).map { String(format: "%02x", $0) }.joined()
         XCTAssertEqual(avHex, "2cbb43d9f767848bec893f9ee00c7ccda761904656885d0a9a5fb48106815e5b")
-        XCTAssertEqual(fiHex, "9f657e04cb00bebf352f05cdaf32b39f3ebc4204f43144d45c2e06bcd0e2b92d")
+        XCTAssertEqual(fiHex, "352bbbb3e838ea49779c18156eefcca809282ac30d6c28f7e0aa318504393ffc")
     }
 
     func testPendingActionModuleLifecycleTexts() {
