@@ -97,7 +97,7 @@ struct PhotoCalculatorFace: View {
                     }
                     ForEach(model.keys.filter { pressed.contains($0.code) || ($0.style == .enter && pressed.contains(35)) }) { k in
                         if let r = face.keyRect(k.code) {
-                            PressedKey(photo: photo, cap: rect(r, in: size), size: size, blueOverride: (activeModule?.model == model.id ? activeModule?.keyOverride(k.code)?.blueLabel : nil))
+                            PressedKey(photo: photo, cap: rect(r, in: size), size: size, blueOverride: (activeModule?.model == model.id ? activeModule?.keyOverride(k.code)?.blueLabel : nil), blueScale: (activeModule?.model == model.id ? CGFloat(activeModule?.blueLabelScale ?? 1.0) : 1.0))
                         }
                     }
                     ForEach(model.keys) { k in
@@ -288,7 +288,7 @@ private struct ModuleOverlayView: View {
                         RoundedRectangle(cornerRadius: capR * 0.45, style: .continuous)
                             .fill(Color(red: 0x1C/255, green: 0x1D/255, blue: 0x20/255))
                         Text(ov.blueLabel)
-                            .font(.system(size: max(6, bevel.height * (twoLine ? 0.36 : 0.45)), weight: .bold))
+                            .font(.system(size: max(6, bevel.height * (twoLine ? 0.36 : 0.45) * CGFloat(module.blueLabelScale)), weight: .bold))
                             .foregroundColor(Color(rgb: 0x6AC3F0))
                             .multilineTextAlignment(.center)
                             .lineLimit(twoLine ? 2 : 1)
@@ -318,6 +318,7 @@ private struct PressedKey: View {
     let cap: CGRect
     let size: CGSize
     var blueOverride: String? = nil
+    var blueScale: CGFloat = 1.0
 
     var body: some View {
         let dy = max(1, cap.height * 0.045)
@@ -344,7 +345,7 @@ private struct PressedKey: View {
                     RoundedRectangle(cornerRadius: corner * 0.45, style: .continuous)
                         .fill(Color(red: 0x1C/255, green: 0x1D/255, blue: 0x20/255))
                     Text(bl)
-                        .font(.system(size: max(6, bevel.height * (twoLine ? 0.36 : 0.45)), weight: .bold))
+                        .font(.system(size: max(6, bevel.height * (twoLine ? 0.36 : 0.45) * blueScale), weight: .bold))
                         .foregroundColor(Color(rgb: 0x6AC3F0))
                         .multilineTextAlignment(.center)
                         .lineLimit(twoLine ? 2 : 1)
