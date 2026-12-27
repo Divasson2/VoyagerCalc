@@ -254,7 +254,7 @@ public final class CalculatorMachine {
             let a = [UInt8](mem), b = [UInt8](after)
             let changed = memoryCompareRange.filter { a[$0] != b[$0] }.count
             if changed > 0 { return .changed(bytes: changed) }
-            if variant == 150 || variant == 152, shown != "running" {
+            if Self.is15CVariant(variant), shown != "running" {
                 try m.powerOn()
                 if try m.memoryStatus().contains("Error 10") { return .needsMoreMemory }
             }
@@ -334,9 +334,9 @@ public final class CalculatorMachine {
             }
         }
         switch variant {
-        case 120, 150: return 1
+        case 120, 150, 151: return 1
         case 152: return 3
-        case 160: return 5
+        case 160, 153: return 5
         default: return nil
         }
     }
@@ -377,21 +377,43 @@ public final class CalculatorMachine {
         public var errorDescription: String? {
             switch self {
             case .notInFirmware(let v): return "This firmware has no \(Self.name(v)) image."
-            case .didNotSwitch(let w, let r): return "The calculator did not switch to the \(Self.name(w)); it is running as the \(Self.name(r))."
+            case .didNotSwitch(let w, let r):
+                let names = [w, r]
+                return "The calculator did not switch to the \(CalculatorMachine.imageName(w, among: names)); it is running as the \(CalculatorMachine.imageName(r, among: names))."
             }
         }
-        static func name(_ v: Int) -> String { CalculatorMachine.variantName(v) }
+        static func name(_ v: Int) -> String { CalculatorMachine.imageName(v, among: [v]) }
     }
+
+    /// True for HP-15C 15.0, 15.2, and the triple 15.2 images 15.1 / 15.3.
+    public static func is15CVariant(_ v: Int) -> Bool { v == 150 || v == 151 || v == 152 || v == 153 }
+    /// True when the firmware's images are the triple 15.2 set 15.1 / 15.2 / 15.3.
+    public static func isTriple152(_ images: [Int]) -> Bool { images.contains(151) && images.contains(152) && images.contains(153) }
 
     /// Menu title of a calculator image.
     public static func variantName(_ v: Int) -> String {
         switch v {
         case 120: return "12C"
         case 150: return "15C"
+        case 151: return "15.1"
         case 152: return "15C (15.2)"
+        case 153: return "15.3"
         case 160: return "16C"
         default: return "\(v)"
         }
+    }
+
+    /// Image title: 15.1 / 15.2 / 15.3 on triple 15.2 firmware, otherwise `variantName`.
+    public static func imageName(_ v: Int, among images: [Int]) -> String {
+        if isTriple152(images) || images.contains(151) || images.contains(153) || v == 151 || v == 153 {
+            switch v {
+            case 151: return "15.1"
+            case 152: return "15.2"
+            case 153: return "15.3"
+            default: break
+            }
+        }
+        return variantName(v)
     }
 
     /// The model chooser: switch and check that the calculator really runs the new image.

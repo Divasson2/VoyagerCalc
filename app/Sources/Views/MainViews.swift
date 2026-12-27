@@ -21,7 +21,7 @@ struct ModelMenuItems: View {
             Text("No firmware").foregroundColor(.secondary)
         }
         ForEach(app.images, id: \.self) { v in
-            Toggle(CalculatorMachine.variantName(v), isOn: Binding(
+            Toggle(CalculatorMachine.imageName(v, among: app.images), isOn: Binding(
                 get: { app.isRunning && app.runningVariant == v },
                 set: { _ in app.chooseModel(v) }))
                 .disabled(!app.canSwitchModel)
@@ -141,11 +141,11 @@ struct ContentView: View {
                       defaultFilename: app.exportFilename) { result in
             app.exportFinished(result)
         }
-        .confirmationDialog(app.pendingAction?.title ?? "", isPresented: Binding(
+        .confirmationDialog(app.pendingAction.map { app.confirmationTitle(for: $0) } ?? "", isPresented: Binding(
             get: { app.pendingAction != nil }, set: { if !$0 { app.pendingAction = nil } }),
             titleVisibility: .visible, presenting: app.pendingAction) { a in
             Button(a.backupTitle) { app.backupThenConfirm(a) }
-            Button(a.confirmTitle, role: .destructive) { app.confirm(a) }
+            Button(app.confirmationConfirmTitle(for: a), role: .destructive) { app.confirm(a) }
             Button("Cancel", role: .cancel) { app.pendingAction = nil }
         } message: { a in
             Text(a.message)

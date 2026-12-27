@@ -211,6 +211,8 @@ public final class VoyagerCalculator {
         }
     }
     /// Known profiles are resolved by CE checksum AND the exact embedded model set.
+    /// CCCC / CBCB are the exception: leftover C9C9 ROM headers stay in flash, so those
+    /// checksums match the triple 15.2 catalogue rows even though the scan still sees 15.0 / 15.2 / 16C.
     public var firmwareIdentification: String {
         if let p = knownFirmware { return p.displayName + " · CE " + p.code }
         let layout = firmwareMemory16Layout
@@ -221,7 +223,8 @@ public final class VoyagerCalculator {
         guard let p = knownFirmware else {
             return "No confirmed catalogue entry for CE \(firmwareChecksum ?? "unknown"). ROM-based layout detection is used; an inspector override is available. Mode-memory retention is not assumed."
         }
-        return "Modes: \(p.modeNames). 16C: \(p.layout.title). Per-mode memory slots: \(p.perModeSlots ? "yes" : "no").\n\(p.switchMethod)\n\(p.notes)"
+        let sixteen = p.variants.contains(160) ? "16C: \(p.layout.title). " : ""
+        return "Modes: \(p.modeNames). \(sixteen)Per-mode memory slots: \(p.perModeSlots ? "yes" : "no").\n\(p.switchMethod)\n\(p.notes)"
     }
 
     /// Physical slot counts, not user-register counts (which depend on WSIZE/program).
@@ -384,16 +387,22 @@ public struct KnownFirmware: Equatable, Sendable {
     public let switchMethod: String
     public let notes: String
     public let sources: String
-    public var modeNames: String { variants.map { CalculatorMachine.variantName($0) }.joined(separator: " / ") }
+    public var modeNames: String { variants.map { CalculatorMachine.imageName($0, among: variants) }.joined(separator: " / ") }
     public func key(for variant: Int) -> Int? { switchKeys[variant] }
     init(_ p: vc_firmware_profile) {
         code = String(format: "%02X%02X", Int(p.checksum), Int(p.checksum))
         displayName = String(cString: p.display_name)
-        variants = [(120, 1), (150, 2), (152, 4), (160, 8)].filter { Int(p.modes) & $0.1 != 0 }.map { $0.0 }
+        let triple = Int(p.modes) & 16 != 0 && Int(p.modes) & 32 != 0
+        if triple {
+            variants = [(151, 16), (152, 4), (153, 32)].filter { Int(p.modes) & $0.1 != 0 }.map { $0.0 }
+            switchKeys = Dictionary(uniqueKeysWithValues: [(151, Int(p.key150)), (152, Int(p.key152)), (153, Int(p.key160))].filter { $0.1 >= 0 })
+        } else {
+            variants = [(120, 1), (150, 2), (152, 4), (160, 8)].filter { Int(p.modes) & $0.1 != 0 }.map { $0.0 }
+            switchKeys = Dictionary(uniqueKeysWithValues: [(120, Int(p.key120)), (150, Int(p.key150)), (152, Int(p.key152)), (160, Int(p.key160))].filter { $0.1 >= 0 })
+        }
         layout = VoyagerCalculator.Memory16Layout(rawValue: Int(p.mem16_layout)) ?? .automatic
         perModeSlots = p.per_mode_slots != 0
         switchMenu = Int(p.switch_menu)
-        switchKeys = Dictionary(uniqueKeysWithValues: [(120, Int(p.key120)), (150, Int(p.key150)), (152, Int(p.key152)), (160, Int(p.key160))].filter { $0.1 >= 0 })
         switchMethod = String(cString: p.switch_method)
         notes = String(cString: p.notes)
         sources = String(cString: p.sources)

@@ -177,6 +177,8 @@ public struct ProgramDocumentInfo: Sendable {
     public static func modelName(variant: Int, model: Int) -> String {
         switch variant {
         case 152: return "HP-15C (15.2)"
+        case 151: return "HP-15C (15.1)"
+        case 153: return "HP-15C (15.3)"
         case 150: return "HP-15C"
         default: return "HP-\(model)C"
         }
