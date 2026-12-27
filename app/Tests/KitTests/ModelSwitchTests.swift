@@ -107,6 +107,11 @@ final class ModelSwitchTests: XCTestCase {
         XCTAssertTrue(CalculatorMachine.isEnhanced16C152([152, 160]))
         XCTAssertFalse(CalculatorMachine.isEnhanced16C152([120, 152, 160]))
         XCTAssertFalse(CalculatorMachine.isEnhanced16C152([150, 152, 160]))
+        XCTAssertEqual(CalculatorMachine.modelMenuKey(for: 151, images: [151, 152, 153]), 1)
+        XCTAssertEqual(CalculatorMachine.modelMenuKey(for: 152, images: [151, 152, 153]), 3)
+        XCTAssertEqual(CalculatorMachine.modelMenuKey(for: 153, images: [151, 152, 153]), 5)
+        XCTAssertEqual(CalculatorMachine.imageName(151, among: [151, 152, 153]), "15.1")
+        XCTAssertEqual(CalculatorMachine.imageName(153, among: [151, 152, 153]), "15.3")
     }
 
     /// HP-16C Enhanced E9E9: switching 16C <-> 15.2 keeps each mode's own memory.

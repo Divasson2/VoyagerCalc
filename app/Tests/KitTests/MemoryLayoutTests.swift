@@ -185,10 +185,10 @@ final class Layout206Tests: XCTestCase {
 final class FirmwareCatalogueTests: XCTestCase {
     func testSingleCatalogueHasConfirmedModesLayoutsAndSwitchMetadata() throws {
         let rows = VoyagerCalculator.knownFirmwareCatalogue
-        XCTAssertEqual(rows.count, 18)
+        XCTAssertEqual(rows.count, 20)
         XCTAssertEqual(Set(rows.map(\.code)).count, rows.count)
         let byCode = Dictionary(uniqueKeysWithValues: rows.map { ($0.code, $0) })
-        for code in ["0E0E", "BABA", "B3B3", "B4B4", "B5B5", "B7B7", "C8C8", "E3E3", "E5E5", "E6E6", "E8E8", "E9E9", "EAEA", "C9C9", "ECEC", "F2F2", "F3F3", "F4F4"] {
+        for code in ["0E0E", "BABA", "B3B3", "B4B4", "B5B5", "B7B7", "C8C8", "E3E3", "E5E5", "E6E6", "E8E8", "E9E9", "EAEA", "C9C9", "ECEC", "F2F2", "F3F3", "F4F4", "CBCB", "CCCC"] {
             let r = try XCTUnwrap(byCode[code])
             XCTAssertFalse(r.displayName.isEmpty); XCTAssertFalse(r.notes.isEmpty); XCTAssertFalse(r.sources.isEmpty)
             XCTAssertFalse(r.switchMethod.isEmpty)
@@ -206,7 +206,13 @@ final class FirmwareCatalogueTests: XCTestCase {
         XCTAssertEqual(byCode["E9E9"]?.key(for: 160), 1)
         XCTAssertEqual(byCode["EAEA"]?.key(for: 152), 3)
         XCTAssertEqual(byCode["E8E8"]?.key(for: 160), 5)
-        XCTAssertEqual(Set(rows.filter(\.perModeSlots).map(\.code)), ["E9E9", "EAEA", "C9C9", "ECEC", "F2F2", "F3F3", "F4F4"])
+        XCTAssertEqual(Set(rows.filter(\.perModeSlots).map(\.code)), ["E9E9", "EAEA", "C9C9", "ECEC", "F2F2", "F3F3", "F4F4", "CBCB", "CCCC"])
+        XCTAssertEqual(byCode["CCCC"]?.variants, [151, 152, 153])
+        XCTAssertEqual(byCode["CCCC"]?.key(for: 151), 1)
+        XCTAssertEqual(byCode["CCCC"]?.key(for: 152), 3)
+        XCTAssertEqual(byCode["CCCC"]?.key(for: 153), 5)
+        XCTAssertEqual(byCode["CBCB"]?.variants, [151, 152, 153])
+        XCTAssertEqual(byCode["C9C9"]?.variants, [150, 152, 160])
     }
 
     func testRealUserFirmwareMatchesCatalogueAndInspectorIdentity() throws {

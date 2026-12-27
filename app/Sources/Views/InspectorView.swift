@@ -136,7 +136,11 @@ struct InspectorHeader: View {
     @Environment(\.colorScheme) private var scheme
     var compact = false
 
-    private var modelName: String { s.model == 15 && s.variant == 152 ? "HP-15C (15.2)" : "HP-\(s.model)C" }
+    private var modelName: String {
+        if s.model == 15 && (s.variant == 151 || s.variant == 153) { return "HP-15C (\(CalculatorMachine.imageName(s.variant, among: [151, 152, 153])))" }
+        if s.model == 15 && s.variant == 152 { return "HP-15C (15.2)" }
+        return "HP-\(s.model)C"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {

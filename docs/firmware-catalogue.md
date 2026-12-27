@@ -23,6 +23,8 @@ Tests cover catalogue integrity; real stock, historical 176, 3-ROM, Multi and En
 
 - **C9C9** — HP-15C CE 3-ROM pool206 (15.0 / 15.2 / 16C), mask 14, 16C layout206, per-mode VMS1 slots, menu 4, keys B/C = 15.0, D/E = 15.2, CHS/7 = 16C (matrix 1 / 3 / 5, top-row positions 2/3, 4/5, 6/7). Boots into 15.0.
 - **ECEC** — HP-12C Multi pool206 (12C / 15.2 / 16C), mask 13, 16C layout206, per-mode VMS1 slots, menu 4, keys i/PV = 12C, PMT/FV = 15.2, CHS/7 = 16C (matrix 1 / 3 / 5). Boots into 12C.
+- **CCCC** — HP-15C CE triple 15.2 (15.1 / 15.2 / 15.3), mask 15.1+15.2+15.3, no 16C mode, per-image VMS1 slots, menu 4, keys e^x/10^x = 15.1, y^x/1/x = 15.2, CHS/7 = 15.3 (matrix 1 / 3 / 5). From off, 1+ON / 2+ON / 3+ON select the same images. Boots into 15.1. The flash still holds C9C9's leftover 15.0 / 15.2 / 16C ROM headers, so recognition uses the CE checksum plus that leftover ROM set; every image runs the 15.2 program, and the active image is the firmware slot at SRAM `0x20003004`.
+- **CBCB** — the previous triple 15.2 build, recognised the same way. Same three images and picker keys; the 1/2/3+ON shortcuts arrived in CCCC.
 
 Both CE codes and model sets were read from the binaries (C9C9 md5 a2e0f5d9…, ECEC md5 5571734a…) with the core's own checksum and ROM scan; mode names and keys from their guides.
 

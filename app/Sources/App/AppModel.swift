@@ -340,7 +340,7 @@ final class AppModel: ObservableObject {
                 guard m.model == 15, let d = try? m.rawMemory() else { return nil }
                 return (d, m.variant)
             }
-            guard let r = got ?? nil, r.image.count == VoyagerCalculator.memorySize, r.variant == 150 || r.variant == 152 else { return nil }
+            guard let r = got ?? nil, r.image.count == VoyagerCalculator.memorySize, CalculatorMachine.is15CVariant(r.variant) else { return nil }
             return r
         }
         h.apply = { [weak self] m, r, c, raw, done in
@@ -752,6 +752,20 @@ final class AppModel: ObservableObject {
     /// Variant running now (120 / 150 / 152 / 160).
     var runningVariant: Int { snapshot.variant }
     var canSwitchModel: Bool { images.count > 1 && isRunning && !isSwitchingModel }
+
+    func confirmationTitle(for action: PendingAction) -> String {
+        switch action {
+        case .switchModel(let v, _): return "Switch to the \(CalculatorMachine.imageName(v, among: images))?"
+        case .switchThenLoad(_, let src, let v, _): return "The memory from \(src) is for the \(CalculatorMachine.imageName(v, among: images))"
+        default: return action.title
+        }
+    }
+    func confirmationConfirmTitle(for action: PendingAction) -> String {
+        if case .switchThenLoad(_, _, let v, _) = action {
+            return "Switch to \(CalculatorMachine.imageName(v, among: images)) and Load"
+        }
+        return action.confirmTitle
+    }
 
     /// Model menu: ask first, because switching clears the memory.
     func chooseModel(_ v: Int) {
