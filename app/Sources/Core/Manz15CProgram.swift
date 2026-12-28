@@ -290,7 +290,7 @@ public struct Manz15CProgram: Equatable, Sendable {
             case .notText: return "The file is not a text file."
             case .invalidLine(let n, let t): return "Line \(n) is not a program step (no keycodes between { and }): “\(t)”."
             case .unknownStep(let n, let k): return "Line \(n) has keycodes the HP-15C does not know as a program step: {\(k)}."
-            case .tooManySteps(let n): return "The program has \(n) steps; a program file holds at most 999."
+            case .tooManySteps(let n): return "The program has \(n) lines; a program holds at most 999 lines."
             case .noSteps: return "The file has no program steps."
             }
         }

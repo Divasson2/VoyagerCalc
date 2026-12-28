@@ -39,7 +39,7 @@ struct PasteProgramView: View {
         let p = preview
         VStack(alignment: .leading, spacing: 8) {
             Text("Paste Program Text — \(modelName)").font(.headline)
-            Text("Paste or type a program listing: our copied steps, “Export Listing as Text”, HP-15C Simulator files, step numbers with keycodes (001-42,21,11, 12 { 43 22 A }) or key names only (LBL A, STO 1, x<>y). Text after ; is a step comment. Several files can be added one after the other.")
+            Text("Paste or type a program listing: our copied steps, “Export Listing as Text”, HP-15C Simulator files, step numbers with keycodes (001-42,21,11, 12 { 43 22 A }) or key names only (LBL A, STO 1, x<>y). Text after ; is a step comment. Several files can be added one after the other. A program can have at most 999 lines.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             TextEditor(text: $text)
                 .font(.system(size: 12, design: .monospaced))

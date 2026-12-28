@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>VoyagerCalc 0.7.9 User Manual</title>
+<title>VoyagerCalc 1.1.1 User Manual</title>
 <link rel="stylesheet" href="manual.css">
 </head>
 <body>
@@ -10,9 +10,8 @@
 <!-- ============ COVER ============ -->
 <section class="cover">
   <div class="cover-top">
-    <div class="brand">The Calculator Store · thecalculatorstore.com</div>
     <h1>VoyagerCalc</h1>
-    <div class="subtitle">User Manual · Version 0.7.9</div>
+    <div class="subtitle">User Manual · Version 1.1.1</div>
     <div class="tagline">Desktop emulator for the HP-16C CE and HP-15C CE Voyager calculators<br>(and the HP-12C CE) — runs the firmware of your own calculator</div>
   </div>
   <img class="cover-img" src="img/voyagercalc-16c-web.jpg" alt="VoyagerCalc running the HP-16C">
@@ -20,7 +19,7 @@
     <span>macOS</span><span>Windows 10/11 x64 · arm64</span><span>Linux x86_64 · arm64</span>
   </div>
   <div class="cover-foot">
-    Free software, MIT licence · Version 0.7.9, December 2026<br>
+    Free software, MIT licence · Version 1.1.1, December 2026<br>
     Calculator photographs (front and back) by Warren Young<br>
     <span class="small">Not affiliated with, endorsed by or sponsored by HP Inc. “HP” and the calculator model names belong to their owners.</span>
   </div>
@@ -34,8 +33,8 @@
 
 <!-- ============ 1 INTRO ============ -->
 <h1 id="intro">1. Introduction</h1>
-<p><b>VoyagerCalc</b> is a free desktop application, published by The Calculator Store, that puts an HP Voyager calculator on your computer screen. It does not imitate the calculator with its own maths: it <b>emulates the ARM chip</b> inside the HP Collector’s Edition (CE) calculators and runs the <b>firmware file of your own calculator</b> on it. The calculator on screen therefore behaves exactly as that firmware does.</p>
-<p>Version 0.7.9 supports the <b>HP-16C CE</b> (computer scientist / programmer’s calculator) and the <b>HP-15C CE</b> (scientific calculator), and also the <b>HP-12C CE</b> (financial calculator), which this manual mentions only where it behaves differently.</p>
+<p><b>VoyagerCalc</b> is a free desktop application that puts an HP Voyager calculator on your computer screen. It does not imitate the calculator with its own maths: it <b>emulates the ARM chip</b> inside the HP Collector’s Edition (CE) calculators and runs the <b>firmware file of your own calculator</b> on it. The calculator on screen therefore behaves exactly as that firmware does.</p>
+<p>Version 1.1.1 supports the <b>HP-16C CE</b> (computer scientist / programmer’s calculator) and the <b>HP-15C CE</b> (scientific calculator), and also the <b>HP-12C CE</b> (financial calculator), which this manual mentions only where it behaves differently.</p>
 
 <h3>What you can do with it</h3>
 <ul>
@@ -102,7 +101,7 @@
 <p class="small">Earlier changes, briefly: 0.7.2 added <code>.15c</code> program import/export and a new 16C face; 0.7.1 added the Matrix Editor, Paste/Copy Matrix, <i>Click f/g Labels</i>, <i>Key Click Sound</i>, real-time-only speed (Turbo mode removed; program speed now matches a real 15C CE) and 16C memory-file layout checks; 0.7.0 was the first Linux and Windows release with the inspector, PDF documentation export, memory files and the USB link.</p>
 
 <h3>About this manual</h3>
-<p>This manual describes VoyagerCalc 0.7.9 as found in its README, installation guides and source code for the 0.7.9 release (December 2026). Menu names are given as <span class="menu">Menu ▸ Item</span>. Shortcuts are written for Windows/Linux as <kbd>Ctrl</kbd>; on macOS use <kbd>⌘</kbd> instead. Operating the calculators themselves (RPN, programming, matrix and integer functions) is covered by HP’s owner’s handbooks for the HP-15C and HP-16C and is not repeated here.</p>
+<p>This manual describes VoyagerCalc 1.1.1. Menu names are given as <span class="menu">Menu ▸ Item</span>. Shortcuts are written for Windows/Linux as <kbd>Ctrl</kbd>; on macOS use <kbd>⌘</kbd> instead. Operating the calculators themselves (RPN, programming, matrix and integer functions) is covered by HP’s owner’s handbooks for the HP-15C and HP-16C and is not repeated here.</p>
 
 <!-- ============ 2 REQUIREMENTS ============ -->
 <h1 id="req">2. System requirements</h1>
@@ -356,7 +355,7 @@
   <li>listings with step numbers and keycodes: <code>001-42,21,11</code>, <code>001 42 21 11</code>, <code>12 { 43 22 A }</code>;</li>
   <li>listings with <b>key names only</b>, one step per line: <code>LBL A</code>, <code>STO 1</code>, <code>RCL .3</code>, <code>x&lt;&gt;y</code>, <code>GSB 1</code>, on the 16C <code>SL</code>, <code>HEX</code>, <code>WSIZE</code>. Prefix keys may be written or left out (<code>f LBL A</code> and <code>LBL A</code> are the same).</li>
 </ul>
-<p>Lines starting with <code>#</code> and empty lines are ignored; text after <code>;</code> is the step’s comment.</p>
+<p>Lines starting with <code>#</code> and empty lines are ignored; text after <code>;</code> is the step’s comment. A program can have at most 999 lines.</p>
 <p>The table shows, for each line, the step number it will get, its keycodes, its key names and a check:</p>
 <ul>
   <li><b>ok</b> (green): the step is understood.</li>
@@ -431,6 +430,7 @@
   <li><span class="menu">File ▸ Export Program (.15c)…</span> writes a file the simulator opens directly.</li>
   <li>To <b>add</b> a <code>.15c</code> program to the one in memory instead of replacing it, use <span class="menu">Edit ▸ Insert Program File(s)…</span> (<a href="#editing">chapter 8</a>).</li>
   <li>These items are for the <b>HP-15C only</b>; on the 12C and 16C they are disabled.</li>
+  <li>A <code>.15c</code> program can have at most 999 lines.</li>
 </ul>
 
 <h2 id="usb">10.5 Transferring memory with your real calculator (USB)</h2>
@@ -472,19 +472,14 @@
   <li>Memory files are the same 2048-byte memory images the real calculator holds, so memory can move between the app and the calculator over USB.</li>
 </ul>
 <h3>Program capacity</h3>
-<p>How many program steps fit is decided by the <b>firmware and its memory mode</b>, exactly as on the calculator — the app does not add its own limit. Program files exchanged through <i>Import / Export Program (.15c)</i> hold <b>up to 999 steps</b> (steps 001–999, the HP-15C Simulator’s limit). What actually fits the HP-15C depends on its memory: in the standard 15.0 mode at most 448 one-byte steps, in the 15.2 double-memory mode more. VoyagerCalc checks this before and while it keys a program in.</p>
+<p>A program can have <b>at most 999 lines</b> (lines 001–999). Pasted listings, imported <code>.15c</code> files and the program in the calculator use this limit. How many of those lines fit also depends on the <b>firmware and its memory mode</b>, exactly as on the calculator. On the HP-15C, the standard 15.0 mode holds at most 448 one-byte steps; the 15.2 double-memory mode holds more. VoyagerCalc checks this before and while it keys a program in.</p>
 <h3>Where to get firmware</h3>
-<p>The Calculator Store keeps pages with firmware downloads and links:</p>
-<ul>
-  <li>Official HP firmware: <a href="https://www.thecalculatorstore.com/c/resources-and-links/official-hp-calculator-firmware">thecalculatorstore.com/c/resources-and-links/official-hp-calculator-firmware</a></li>
-  <li>Extended firmware (HP-15C CE C8C8, HP-16C CE extended (EAEA, C9C9, ECEC), HP-12C CE multi E6E6, …): <a href="https://www.thecalculatorstore.com/c/resources-and-links/hp-calculator-test-firmware">thecalculatorstore.com/c/resources-and-links/hp-calculator-test-firmware</a></li>
-  <li>Simulators and emulators: <a href="https://www.thecalculatorstore.com/c/resources-and-links/simulators-and-emulators">thecalculatorstore.com/c/resources-and-links/simulators-and-emulators</a></li>
-</ul>
+<p>VoyagerCalc does not include firmware. Use the firmware file from your own calculator.</p>
 
 <!-- ============ 12 TROUBLESHOOTING ============ -->
 <h1 id="trouble">13. Troubleshooting</h1>
 <h2 id="ts-mac">13.1 macOS – Gatekeeper</h2>
-<p>The 0.7.9 Mac app is Developer ID signed, notarized and stapled, so macOS should open it normally. If macOS still refuses to open it:</p>
+<p>The 1.1.1 Mac app is Developer ID signed, notarized and stapled, so macOS should open it normally. If macOS still refuses to open it:</p>
 <ul>
   <li>Make sure you downloaded it from the official GitHub release and that its checksum matches <code>SHA256SUMS</code> (<a href="#verify">3.1</a>).</li>
   <li>Move the app into <b>Applications</b> before opening it.</li>
@@ -530,12 +525,7 @@
 
 <!-- ============ 14 LICENCE ============ -->
 <h1 id="licence">15. Licence and credits</h1>
-<p>VoyagerCalc is free software under the <b>MIT License</b>. Copyright © 2026 José González Divassón (repository: Divasson2).</p>
-<div class="licence">
-<p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
-<p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
-<p>THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
-</div>
+<p>VoyagerCalc is free software under the <b>MIT License</b>.</p>
 <h3>Credits and third-party components</h3>
 <ul>
   <li><b>HP-15C and HP-16C calculator photographs (front and back) by Warren Young.</b></li>
@@ -547,15 +537,6 @@
 
 <!-- ============ 15 LINKS ============ -->
 <h1 id="links">16. Links</h1>
-<h3>The Calculator Store</h3>
-<ul>
-  <li>Shop home: <a href="https://www.thecalculatorstore.com/">www.thecalculatorstore.com</a></li>
-  <li>VoyagerCalc for Mac: <a href="https://www.thecalculatorstore.com/c/resources-and-links/voyagercalc-for-mac">thecalculatorstore.com/c/resources-and-links/voyagercalc-for-mac</a></li>
-  <li>VoyagerCalc for Linux and Windows: <a href="https://www.thecalculatorstore.com/c/resources-and-links/voyagercalc-for-linux-and-windows">thecalculatorstore.com/c/resources-and-links/voyagercalc-for-linux-and-windows</a></li>
-  <li>HP-16C CE: <a href="https://www.thecalculatorstore.com/c/hp16c-ce">thecalculatorstore.com/c/hp16c-ce</a> · All calculators: <a href="https://www.thecalculatorstore.com/c/calculators">thecalculatorstore.com/c/calculators</a></li>
-  <li>Resources &amp; Links: <a href="https://www.thecalculatorstore.com/c/resources-and-links">thecalculatorstore.com/c/resources-and-links</a></li>
-  <li>Firmware pages: see <a href="#firmware">chapter 12</a>.</li>
-</ul>
 <h3>Project</h3>
 <ul>
   <li>Linux / Windows source and all releases: <a href="https://github.com/Divasson2/VOyagerCalcLinux">github.com/Divasson2/VOyagerCalcLinux</a></li>
