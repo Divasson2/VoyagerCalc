@@ -211,7 +211,11 @@ static int solver_ran15(const uint8_t *d) {
 }
 static int prog15_index(uint64_t p) {     /* pointer -> byte index from the top (or -1) */
     int reg = (int)(p & 0xFF), pos = (int)((p >> 8) & 0xF);
-    if (reg < 0x80 || pos == 0) return -1;
+    /* Program grows down from Nut 0xFF. Registers 0xFF..0x80 hold 896 bytes. 15.0's pool
+     * starts at 0xA0, so that floor never mattered there. 15.2 (and 15.1 / 15.3) starts at
+     * 0x40, so a longer program continues into 0x7F..0x40. Rejecting reg < 0x80 made
+     * vc_inspect report 0 lines once the end pointer crossed 896 bytes. */
+    if (reg < 0x40 || pos == 0) return -1;
     return (0xFF - reg) * 7 + pos - 1;
 }
 static int byte15(const layout *L, int i) {
